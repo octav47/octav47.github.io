@@ -1,0 +1,56 @@
+# Jekyll config for octav47.github.io (GitHub Pages builds this from master)
+
+name: Кир Трибунский
+description: Team Lead
+avatar: /assets/avatar.jpg
+
+url: https://octav47.github.io
+baseurl: ""
+
+# Telegram channel the posts are pulled from (set by scripts/sync_telegram.py)
+telegram_channel: ""
+
+footer-links:
+  github: octav47
+  instagram: k.tribunsky
+  linkedin: tribunsky
+  npm: octav47
+  rss: rss
+
+disqus:
+google_analytics:
+
+permalink: /:title/
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    css_class: 'highlight'
+
+sass:
+  sass_dir: _sass
+  style: compressed
+
+plugins:
+  - jekyll-sitemap
+  - jekyll-feed
+  - jekyll-paginate
+
+paginate: 10
+paginate_path: '/page/:num/'
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - LICENSE
+  - README.md
+  - CNAME
+  - package.json
+  - package-lock.json
+  - gulpfile.js
+  - node_modules
+  - scripts
+  - test
+  - vendor

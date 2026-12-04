@@ -18,6 +18,11 @@ layout: default
         <div class="date">
             {{ page.date | date: "%d.%m.%Y" }}
         </div>
+        {% if page.telegram %}
+        <div class="telegram">
+            <a href="{{ page.telegram }}" target="_blank" rel="noopener">Открыть в Telegram</a>
+        </div>
+        {% endif %}
     </div>
 
     {% include disqus.html %}

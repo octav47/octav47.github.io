@@ -1,3 +1,44 @@
+# octav47.github.io
+
+Главная страница сайта это лента постов из Telegram-канала. Jekyll собирает её на GitHub Pages
+из ветки `master`, посты лежат в `_posts/`, картинки из канала в `assets/tg/`.
+Старый лендинг остался по адресу `/landing/`.
+
+## Как посты попадают из Telegram
+
+Workflow [`.github/workflows/sync-telegram.yml`](.github/workflows/sync-telegram.yml) раз в час
+запускает [`scripts/sync_telegram.py`](scripts/sync_telegram.py). Скрипт через MTProto (Telethon)
+читает канал, пишет каждый пост в `_posts/YYYY-MM-DD-tg-<id>.md`, скачивает фото, коммитит
+изменения и просит GitHub Pages пересобрать сайт. Альбом становится одним постом,
+правки в канале подхватываются (перечитываются последние 20 постов), удалённые посты
+убираются при полной синхронизации.
+
+### Настройка (один раз)
+
+1. На <https://my.telegram.org> → API development tools создать приложение, получить `api_id` и `api_hash`.
+2. Локально сгенерировать строку сессии:
+
+   ```bash
+   pip install -r scripts/requirements.txt
+   python scripts/tg_login.py
+   ```
+
+   Скрипт спросит `api_id`, `api_hash`, телефон, код из Telegram и пароль 2FA, если есть,
+   и напечатает `TG_SESSION`. Эта строка даёт полный доступ к аккаунту, хранить только в секретах.
+3. В репозитории Settings → Secrets and variables → Actions:
+   - secrets: `TG_API_ID`, `TG_API_HASH`, `TG_SESSION`
+   - variable: `TG_CHANNEL` (username канала без `@`)
+4. Запустить workflow руками: Actions → Sync Telegram posts → Run workflow, поставить галочку
+   `full`, чтобы забрать всю историю канала.
+
+Локальный запуск с теми же переменными окружения:
+
+```bash
+TG_API_ID=… TG_API_HASH=… TG_SESSION=… TG_CHANNEL=… python scripts/sync_telegram.py --full
+```
+
+---
+
 > March, 2016: If you're on an old version of Jekyll Now and run into a) build warnings or b) syntax highlighting issues caused by [Jekyll 3 and GitHub Pages updates](https://github.com/blog/2100-github-pages-now-faster-and-simpler-with-jekyll-3-0), just :sparkles:[update your _config.yml](https://github.com/barryclark/jekyll-now/pull/445/files):sparkles: and you'll be set!
 
 # Jekyll Now
