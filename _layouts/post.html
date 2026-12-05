@@ -19,9 +19,11 @@ layout: default
             <a href="{{ page.geoHref }}" target="_blank">{{ page.geoTitle }}</a>
         </div>
         {% endif %}
+        {% unless page.telegram_id %}
         <div class="date">
             {{ page.date | date: "%d.%m.%Y" }}
         </div>
+        {% endunless %}
         {% if page.telegram %}
         <div class="telegram">
             <a href="{{ page.telegram }}" target="_blank" rel="noopener">Открыть в Telegram</a>
