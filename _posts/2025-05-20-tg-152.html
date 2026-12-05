@@ -1,0 +1,17 @@
+---
+layout: "post"
+title: "Меня пугают ^ и ~ в package.json"
+date: "2025-05-20 14:17:19 +0400"
+permalink: "/tg/152/"
+telegram_id: 152
+---
+{% raw %}
+<p>Меня пугают <code>^</code> и <code>~</code> в package.json</p>
+<p>Они делают зависимости плавающими, что может привести к непредсказуемым багам, если новые версии зависимостей несовместимы или сломаны</p>
+<p>Это подрывает воспроизводимость сборки, особенно в CI/CD или при долгосрочной поддержке проектов</p>
+<p>Я всегда делаю установку пакетов через <code>--save-exact</code> (или <code>-E</code>), например</p>
+<p><code>npm i -S -E awesome-lib</code></p>
+<p>Можно сделать так, чтобы <code>save-exact</code> всегда вызывался по-умолчанию:</p>
+<p><code>npm config set save-exact=true</code></p>
+<p>или (кмк правильнее) сделать <code>.npmrc</code> и добавить туда <code>save-exact=true</code></p>
+{% endraw %}

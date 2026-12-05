@@ -1,0 +1,24 @@
+---
+layout: "post"
+title: "Event Loop"
+date: "2025-07-25 22:21:50 +0400"
+permalink: "/tg/199/"
+telegram_id: 199
+---
+{% raw %}
+<div class="tg-photos">
+  <a href="/assets/tg/tg-199-1.jpg"><img src="/assets/tg/tg-199-1.jpg" alt="" loading="lazy"></a>
+</div>
+
+<p>Event Loop</p>
+<p>На собесах практически на любой уровень с вероятностью 95% будет вопрос про event loop</p>
+<p>Принято в ответе говорить об микро/макротасках, рендере etc</p>
+<p>Но есть подвох</p>
+<p>Хотя понятие event loop существует, но в спецификации ECMA-262 его нет. Совсем.</p>
+<p>Event loop не является частью языка JavaScript. Он (или она, ведь это же событийная петля?) существует рамках <a href="https://tc39.es/ecma262/#host" target="_blank" rel="noopener">Host'а</a> -- это та штука, которая определяет конечную реализацию, например, браузер</p>
+<p>Где же он всё таки описан?</p>
+<p>Для браузеров event loop описан в спецификации <a href="https://html.spec.whatwg.org/multipage/webappapis.html#event-loops" target="_blank" rel="noopener">HTML,</a> при этом браузеры оперируют API операционной системы, в которой запускаются, например, в Mac OS это <a href="https://developer.apple.com/documentation/foundation/runloop" target="_blank" rel="noopener">RunLoop,</a> а в Linux -- <a href="https://docs.gtk.org/glib/" target="_blank" rel="noopener">glib.</a> У мобилок тоже свои реализации и свои API систем</p>
+<p>У кроссплатформенных приложений используется какая-нибудь прослойка: в Electron это libuv</p>
+<p>У Node, Bun и прочих это тоже libuv, вот описание их <a href="https://nodejs.org/api/all.html#all_n-api_libuv-event-loop" target="_blank" rel="noopener">спецификации</a></p>
+<p>Мешают ли эти факты решать задачи? Нет. Кстати, вот классный способ решать любую таску на event loop без напряга и ошибок -- <a href="https://habr.com/ru/articles/681882/" target="_blank" rel="noopener">https://habr.com/ru/articles/681882/</a></p>
+{% endraw %}

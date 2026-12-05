@@ -1,0 +1,23 @@
+---
+layout: "post"
+title: "Одна строка, которая даёт буст безопасности в проекте (не кликбейт)"
+date: "2026-01-16 16:00:38 +0400"
+permalink: "/tg/288/"
+telegram_id: 288
+---
+{% raw %}
+<p>Одна строка, которая даёт буст безопасности в проекте (не кликбейт)</p>
+<p>postinstall — главный способ supply-chain атак из node_modules (злоумышленники смогут выполнять любой код с правами вашего юзера)</p>
+<p>Так как postinstall подавляющему большинству пакетов не нужен, то можно смело его отключать</p>
+<p>Для npm:</p>
+<pre>echo "ignore-scripts=true" &gt;&gt; .npmrc</pre>
+<p>Для yarn:</p>
+<pre>echo "enableScripts: false" &gt;&gt; .yarnrc.yml</pre>
+<p>Для pnpm скрипт выключен по умолчанию</p>
+<p>Включить postinstall для тех пакетов, которым он реально нужен (например, simple-git-hooks), можно так:</p>
+<p>pnpm: укажите имена пакетов в onlyBuiltDependencies в pnpm-workspace.yaml</p>
+<p>yarn: built: true в  package.json -&gt; dependenciesMeta</p>
+<p>У npm нет инструмента для указания списка разрешённых пакетов, но можно сделать prepare-скрипт в package.json</p>
+<pre>"prepare": "npm rebuild simple-git-hooks"</pre>
+<p>и просить вызвать npm prepare в READme</p>
+{% endraw %}

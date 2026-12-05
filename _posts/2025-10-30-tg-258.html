@@ -1,0 +1,25 @@
+---
+layout: "post"
+title: "Пока все обсуждают Cursor 2.0 и тот факт, что их новая собственная модель…"
+date: "2025-10-30 12:34:06 +0400"
+permalink: "/tg/258/"
+telegram_id: 258
+---
+{% raw %}
+<div class="tg-photos">
+  <a href="/assets/tg/tg-258-1.jpg"><img src="/assets/tg/tg-258-1.jpg" alt="" loading="lazy"></a>
+</div>
+
+<p>Пока все обсуждают <a href="https://cursor.com/blog/2-0" target="_blank" rel="noopener">Cursor 2.0</a> и тот факт, что их новая собственная модель научена на пользовательских правках в первом Cursor'е, хочу поделиться тем, как решил возникшие на ровном месте проблемы с git submodules в gitlab</p>
+<p>Для того, чтобы завести git submodules локально, нужно сначала сделать</p>
+<pre>    git submodule sync --recursive
+    git submodule update --init --recursive</pre>
+<p>А чтобы это работало в джобе, нужно ещё подменить url сабмодулей, по которому будет ходить скрипт, воткнув туда <code>CI_JOB_TOKEN</code></p>
+<pre>  before_script:
+    - git --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/".insteadOf="https://gitlab.com/"
+    - git submodule sync --recursive
+    - git submodule update --init --recursive</pre>
+<p>Но! Этот <code>--global</code> всё сломал: я не обращал внимание, что используется shell runner, а <code>--global</code> для него аффектил все запуски, поэтому джоба работала через раз</p>
+<p>Решение простое, но я потратил на него несколько часов — нужно просто было убрать <code>--global</code></p>
+<p>Чувствую себя одновременно и гением, и героем мема genius</p>
+{% endraw %}

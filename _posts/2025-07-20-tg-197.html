@@ -1,0 +1,23 @@
+---
+layout: "post"
+title: "Все мы знаем эту тему, что когда пользователь сабмитит форму, нужно…"
+date: "2025-07-20 22:45:42 +0400"
+permalink: "/tg/197/"
+telegram_id: 197
+---
+{% raw %}
+<p>Все мы знаем эту тему, что когда пользователь сабмитит форму, нужно задизейблить все контролы</p>
+<p>Обычно как-то так:</p>
+<pre>&lt;form&gt;
+  &lt;input disabled={submitting} /&gt;
+  &lt;button disabled={submitting}&gt;submit&lt;/button&gt;
+&lt;/form&gt;</pre>
+<p>Есть вариант попроще -- можно использовать fieldset и задизейблить его, а он уже будет следить за состоянием всех контролов</p>
+<pre>&lt;form&gt;
+  &lt;fieldset disabled={submittng}&gt;
+    &lt;input /&gt;
+    &lt;button&gt;submit&lt;/button&gt;
+  &lt;/fieldset&gt;
+&lt;/form&gt;</pre>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset" target="_blank" rel="noopener">https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset</a></p>
+{% endraw %}

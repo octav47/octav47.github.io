@@ -4,38 +4,32 @@
 из ветки `master`, посты лежат в `_posts/`, картинки из канала в `assets/tg/`.
 Старый лендинг остался по адресу `/landing/`.
 
-## Как посты попадают из Telegram
+## Как обновить посты из Telegram
 
-Workflow [`.github/workflows/sync-telegram.yml`](.github/workflows/sync-telegram.yml) раз в час
-запускает [`scripts/sync_telegram.py`](scripts/sync_telegram.py). Скрипт через MTProto (Telethon)
-читает канал, пишет каждый пост в `_posts/YYYY-MM-DD-tg-<id>.md`, скачивает фото, коммитит
-изменения и просит GitHub Pages пересобрать сайт. Альбом становится одним постом,
-правки в канале подхватываются (перечитываются последние 20 постов), удалённые посты
-убираются при полной синхронизации.
+Посты берутся из экспорта чата Telegram Desktop, скрипт
+[`scripts/import_telegram_export.py`](scripts/import_telegram_export.py) превращает его в посты Jekyll.
 
-### Настройка (один раз)
-
-1. На <https://my.telegram.org> → API development tools создать приложение, получить `api_id` и `api_hash`.
-2. Локально сгенерировать строку сессии:
+1. В Telegram Desktop открыть канал → меню «⋯» → «Экспорт истории чата».
+   Формат HTML, галочка «Фотографии». Видео в экспорт не брать, они на сайт не попадают.
+2. Положить папку экспорта в корень репозитория как `_tg_export` (она в `.gitignore`).
+3. Запустить:
 
    ```bash
-   pip install -r scripts/requirements.txt
-   python scripts/tg_login.py
+   python3 scripts/import_telegram_export.py _tg_export
    ```
 
-   Скрипт спросит `api_id`, `api_hash`, телефон, код из Telegram и пароль 2FA, если есть,
-   и напечатает `TG_SESSION`. Эта строка даёт полный доступ к аккаунту, хранить только в секретах.
-3. В репозитории Settings → Secrets and variables → Actions:
-   - secrets: `TG_API_ID`, `TG_API_HASH`, `TG_SESSION`
-   - variable: `TG_CHANNEL` (username канала без `@`)
-4. Запустить workflow руками: Actions → Sync Telegram posts → Run workflow, поставить галочку
-   `full`, чтобы забрать всю историю канала.
+4. Закоммитить `_posts/` и `assets/tg/`, запушить. GitHub Pages пересоберёт сайт сам.
 
-Локальный запуск с теми же переменными окружения:
+Скрипт идемпотентный: повторный запуск на свежем экспорте добавит новые посты и перепишет
+изменённые, остальные файлы в `_posts/` не трогает. Каждое сообщение канала становится
+`_posts/YYYY-MM-DD-tg-<id>.html`, альбом из нескольких фото одним постом. Заголовок берётся
+из первой строки, спойлеры, опросы, цитаты, код и пересылки сохраняются.
 
-```bash
-TG_API_ID=… TG_API_HASH=… TG_SESSION=… TG_CHANNEL=… python scripts/sync_telegram.py --full
-```
+Опции:
+
+- `--post-link-base https://t.me/c/<id канала>` добавит к каждому посту ссылку на оригинал
+  (для приватного канала нужен числовой id, для публичного `https://t.me/<username>`).
+- `--clean` удалит ранее импортированные посты, которых нет в этом экспорте.
 
 ---
 

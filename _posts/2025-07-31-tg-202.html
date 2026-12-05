@@ -1,0 +1,16 @@
+---
+layout: "post"
+title: "Я когда-то писал, что занимался оптимизацией на спидах и достиг интересных…"
+date: "2025-07-31 00:29:37 +0400"
+permalink: "/tg/202/"
+telegram_id: 202
+---
+{% raw %}
+<p>Я когда-то писал, что занимался оптимизацией на спидах и достиг интересных результатов</p>
+<p>Хочу оставить для истории одну из заметок по этой теме)</p>
+<p>Если у вас в js экспорт создаётся функцией как-то так</p>
+<pre>export const awesomeApiMethod = someMethod();</pre>
+<p>то tree-shaking не сработает, так как сборщик подумает, что у функции есть сайд-эффект</p>
+<p>Для того, чтобы заставить tree-shaking работать, нужно в package.json вашего пакета добавить<code> sideEffects: false</code><br>
+Кстати, чекните ещё <a href="https://github.com/javascript-compiler-hints/compiler-notations-spec/blob/main/pure-notation-spec.md" target="_blank" rel="noopener">pure-нотацию,</a> там интересно)</p>
+{% endraw %}

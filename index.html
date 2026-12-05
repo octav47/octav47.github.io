@@ -4,19 +4,24 @@ layout: default
 
 <div class="posts">
     {% for post in paginator.posts %}
-    <article class="post{% if post.telegram %} post--telegram{% endif %}" data-url="{{ site.baseurl }}{{ post.url }}">
+    <article class="post{% if post.telegram_id %} post--telegram{% endif %}" data-url="{{ site.baseurl }}{{ post.url }}">
 
+        {% if post.telegram_id %}
+        <h2 class="post-date"><a href="{{ site.baseurl }}{{ post.url }}">{{ post.date | date: "%d.%m.%Y" }}</a></h2>
+        {% else %}
         <h1><a href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a></h1>
+        {% endif %}
 
         <div class="entry">
-            {% if post.telegram %}{{ post.content }}{% else %}{{ post.excerpt }}{% endif %}
+            {% if post.telegram_id %}{{ post.content }}{% else %}{{ post.excerpt }}{% endif %}
         </div>
 
         <div class="post-meta">
-            <span class="date">{{ post.date | date: "%d.%m.%Y" }}</span>
-            {% if post.telegram %}
-            <a href="{{ post.telegram }}" target="_blank" rel="noopener" class="telegram-link">Открыть в Telegram</a>
+            {% if post.telegram_id %}
+            <a href="{{ site.baseurl }}{{ post.url }}" class="permalink">Ссылка на пост</a>
+            {% if post.telegram %}<a href="{{ post.telegram }}" target="_blank" rel="noopener" class="telegram-link">Открыть в Telegram</a>{% endif %}
             {% else %}
+            <span class="date">{{ post.date | date: "%d.%m.%Y" }}</span>
             <a href="{{ site.baseurl }}{{ post.url }}" class="read-more">Далее...</a>
             {% endif %}
         </div>

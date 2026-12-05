@@ -1,0 +1,23 @@
+---
+layout: "post"
+title: "Я сдался и внедрил ИИ в свой пет-проект"
+date: "2025-11-29 01:53:42 +0400"
+permalink: "/tg/273/"
+telegram_id: 273
+---
+{% raw %}
+<p>Я сдался и внедрил ИИ в свой пет-проект</p>
+<p><a href="https://t.me/radio_hustle/164" target="_blank" rel="noopener">https://t.me/radio_hustle/164</a></p>
+<p>Все ИИшки и их апишки из РФ недоступны, пришлось пойти на неприятный костыль, который раздул инфраструктуру проекта: я купил ещё один сервак в Европе и настроил на нём <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/CONNECT" target="_blank" rel="noopener">HTTP Connect Proxy:</a></p>
+<p>1) На VPS в Европе для прокси выбрал tinyproxy</p>
+<p>2) В коде (у меня bff проекта на express) нужно было вкорячить коннект к этой vps</p>
+<pre>import { HttpsProxyAgent } from 'https-proxy-agent';
+import nodeFetch from 'node-fetch';
+
+const agent = new HttpsProxyAgent(...);
+const fetchWithAgent = (url, options = {}) =&gt;
+  nodeFetch(url, { ...options, agent });
+
+// засунуть этот fetchWithAgent вместо fetch в либу с ИИ апишкой</pre>
+<p>И теперь весь трафик ходит как раньше, а в ИИ-апишку ходит через Европу</p>
+{% endraw %}

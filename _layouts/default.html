@@ -31,8 +31,9 @@
             </div>
 
             <nav>
-                <!--            <a href="{{ site.baseurl }}/">Блог</a>-->
-                <!--            <a href="{{ site.baseurl }}/about">About</a>-->
+                {% if site.telegram_channel %}
+                <a href="{{ site.telegram_channel }}" target="_blank" rel="noopener">Telegram</a>
+                {% endif %}
             </nav>
         </header>
     </div>

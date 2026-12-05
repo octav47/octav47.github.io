@@ -1,0 +1,26 @@
+---
+layout: "post"
+title: "\"Пора всё переписать на Rust\""
+date: "2025-07-04 00:53:13 +0400"
+permalink: "/tg/187/"
+telegram_id: 187
+---
+{% raw %}
+<p>"Пора всё переписать на Rust"</p>
+<p>Наткнулся на <a href="https://voidzero.dev/posts/announcing-rolldown-vite" target="_blank" rel="noopener">статью</a>, TLDR:</p>
+<p>Rolldown, написанный на Rust, станет дефолтным бандлером vite</p>
+<p>Инфа из статьи (верим?):<br>
+-- GitLab: ускорение в 2.5 минут до 40 секунд и в 100 раз меньше потребление памяти<br>
+-- Excalidraw ускорил сборку в 16 раз<br>
+-- PLAID inc тоже ускорили сборку в 16 раз<br>
+-- Appwrite ускорили сборку и уменьшили потребление памяти в 4 раза<br>
+-- Particl ускорили сборку в 10 раз</p>
+<p>Уже можно попробовать, заменив <code>vite</code> на <code>rolldown-vite</code>:</p>
+<pre>{
+  "dependencies": {
+    "vite": "npm:rolldown-vite@latest"
+  }
+}</pre>
+<p>Думаю попробую его на MentorFlow после публичного релиза)</p>
+<p>Если уже пробовали -- напишите в комменты)</p>
+{% endraw %}

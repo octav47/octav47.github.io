@@ -299,9 +299,56 @@ nav {
     }
   }
 
-  .tg-media-note {
+  .tg-media-note,
+  .tg-reply,
+  .tg-forwarded {
     color: $gray;
     font-style: italic;
+  }
+
+  .post-date {
+    font-size: 18px;
+    color: $gray;
+    margin-bottom: 0.5em;
+
+    a {
+      color: inherit;
+    }
+  }
+
+  .spoiler {
+    background: $darkGray;
+    color: transparent;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: color .2s, background .2s;
+
+    &:hover,
+    &:active {
+      background: transparent;
+      color: inherit;
+    }
+  }
+
+  .tg-poll {
+    border: 1px solid $lightGray;
+    border-radius: 4px;
+    padding: 0.5em 1em;
+    margin: 1em 0;
+
+    ul {
+      margin: 0;
+      padding-left: 1.2em;
+    }
+
+    .tg-votes {
+      color: $gray;
+      font-size: 14px;
+    }
+  }
+
+  .entry pre {
+    overflow-x: auto;
   }
 }
 

@@ -7,8 +7,8 @@ avatar: /assets/avatar.jpg
 url: https://octav47.github.io
 baseurl: ""
 
-# Telegram channel the posts are pulled from (set by scripts/sync_telegram.py)
-telegram_channel: ""
+# Link to the Telegram channel the posts come from (shown in the header)
+telegram_channel: https://t.me/+FRzO5BiJp9JjZmIy
 
 footer-links:
   github: octav47
@@ -52,5 +52,6 @@ exclude:
   - gulpfile.js
   - node_modules
   - scripts
+  - _tg_export
   - test
   - vendor

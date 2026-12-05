@@ -1,0 +1,25 @@
+---
+layout: "post"
+title: "x |> y"
+date: "2025-11-12 20:52:27 +0400"
+permalink: "/tg/264/"
+telegram_id: 264
+---
+{% raw %}
+<p>x |&gt; y</p>
+<p>Пайплайн-оператор в js — на первый взгляд эзотерическая фигня, которая приближает нас к perl'у…</p>
+<p>Но!</p>
+<p>У нас наконец-то появился шанс избавиться от композиционного ада компонентов</p>
+<p>Вместо</p>
+<pre>&lt;Page&gt;
+  &lt;UserList&gt;
+    &lt;UserCard user={user} /&gt;
+  &lt;/UserList&gt;
+&lt;/Page&gt;</pre>
+<p>будет кмк более лаконичный код</p>
+<pre>user
+  |&gt; &lt;UserCard user={%} /&gt;
+  |&gt; &lt;UserList&gt;{%}&lt;/UserList&gt;
+  |&gt; &lt;Page&gt;{%}&lt;/Page&gt;</pre>
+<p>Думаю, когда пайплайн-оператор станет стандартом, он изменит нашу жизнь также, как в свою очередь изменили async/await</p>
+{% endraw %}
