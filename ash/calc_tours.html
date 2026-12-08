@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Счётная — подсчёт крестов</title>
+<style>
+  :root{
+    --bg:#f4f2ee; --panel:#fff; --ink:#1c1a17; --muted:#6e685f; --line:#e3ddd4; --line2:#cfc7bb;
+    --accent:#e2601a; --accent-weak:#fde8da;
+    --ok:#1d7f47; --ok-weak:#e1f3e8; --warn:#a2650f; --warn-weak:#fcf0d6; --err:#b3261e; --err-weak:#fbe4e2;
+    --info:#2a4a6b; --info-weak:#eef2f7; --r:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .wrap{max-width:1200px;margin:0 auto;padding:14px 14px 70px}
+
+  /* top bar */
+  .top{position:sticky;top:0;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    padding:10px 14px;margin-bottom:12px;display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .top .f{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .top .f.grow{flex:1;min-width:180px}
+  .top input,.top select{border:1px solid var(--line2);border-radius:8px;padding:7px 9px;background:#fff;min-height:38px}
+  .top input[type=number]{width:72px;text-align:center;font-weight:700;font-size:17px}
+  .top .stepper{display:flex}
+  .top .stepper button{width:34px;border:1px solid var(--line2);background:#faf8f5;cursor:pointer;font-size:18px}
+  .top .stepper button:first-child{border-radius:8px 0 0 8px;border-right:0}
+  .top .stepper button:last-child{border-radius:0 8px 8px 0;border-left:0}
+  .top .stepper input{border-radius:0}
+  .top .thr{display:flex;align-items:center;gap:6px}
+  .top .sub{font-size:11px;font-weight:400;text-transform:none;letter-spacing:0}
+  .top .io{display:flex;gap:6px;margin-left:auto;align-self:flex-end}
+  .pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;background:var(--accent-weak);color:var(--accent)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+  .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px}
+  .card h2 .right{margin-left:auto;font-weight:400;font-size:13px;color:var(--muted)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{font-weight:600;border-radius:8px;border:1px solid var(--line2);background:#fff;padding:8px 14px;cursor:pointer;white-space:nowrap;min-height:38px}
+  .btn:hover{background:#faf7f3}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;padding:11px 24px;font-size:16px}
+  .btn.primary:hover{filter:brightness(.95)}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  .btn.ghost:hover{background:#f1ede7;color:var(--ink)}
+  .btn.danger{color:var(--err)}
+  .btn.armed{background:var(--err)!important;border-color:var(--err);color:#fff!important}
+  .btn.small{padding:5px 10px;min-height:30px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:default}
+  textarea{border:1px solid var(--line2);border-radius:8px;padding:9px 11px;width:100%;min-height:58px;resize:vertical;background:#fff;font-size:17px;letter-spacing:.03em}
+  textarea.nums{font-family:ui-monospace,Menlo,Consolas,monospace}
+  input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+  .msg{margin-top:10px;font-size:14px;border-radius:8px;padding:9px 12px;display:none;white-space:pre-line}
+  .msg.show{display:block}
+  .msg.err{background:var(--err-weak);color:var(--err)}
+  .msg.warn{background:var(--warn-weak);color:var(--warn)}
+  .msg.info{background:var(--info-weak);color:var(--info)}
+
+  /* tabs */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .tab{border:0;background:transparent;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+  .pane[hidden]{display:none}
+
+  /* judge mode */
+  .judgelist{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .jbtn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left;min-width:120px}
+  .jbtn[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+  .jbtn .c{display:block;font-size:12px;opacity:.75}
+  .jbtn.empty{border-style:dashed}
+  .jname{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+  .jname input{border:1px solid var(--line2);border-radius:8px;padding:6px 10px;width:220px}
+  .jentry{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
+  @media (max-width:700px){.jentry{grid-template-columns:1fr}}
+  .nowlist{font-size:14px;color:var(--muted);margin-top:8px}
+  .nowlist b{color:var(--ink);font-size:16px;letter-spacing:.04em}
+  .hintbox{background:#faf8f5;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted);max-width:280px}
+
+  /* grid */
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{font-size:13px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+  .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .chip small{opacity:.7;margin-left:3px}
+  .tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  th,td{border-bottom:1px solid var(--line);padding:0;text-align:center;vertical-align:middle}
+  thead th{background:#faf8f5;font-size:12px;color:var(--muted);font-weight:600;padding:6px 4px;position:sticky;top:0;z-index:1}
+  thead th button.jh{border:0;background:transparent;cursor:pointer;font-weight:600;color:var(--ink);padding:3px 6px;border-radius:6px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  thead th button.jh:hover{background:#efe9e1}
+  tbody tr:last-child td{border-bottom:0}
+  td.num input{border:0;background:transparent;text-align:center;font-weight:700;font-size:17px;width:76px;padding:9px 4px}
+  td.num input.dup{background:var(--err-weak);color:var(--err)}
+  td.heat select{border:0;background:transparent;padding:8px 4px;color:var(--muted)}
+  td.markc{border-left:1px solid var(--line)}
+  button.mark{display:block;width:100%;min-width:56px;height:44px;border:0;background:transparent;cursor:pointer;font-size:21px;font-weight:700;color:transparent;line-height:1}
+  button.mark:hover{background:#faf5ef;color:#e9d6c7}
+  button.mark[aria-pressed=true]{background:var(--accent-weak);color:var(--accent)}
+  button.mark:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  td.tot{border-left:2px solid var(--line2);font-weight:800;font-size:17px;min-width:64px}
+  td.tot .of{font-weight:400;color:var(--muted);font-size:12px}
+  td.place{font-weight:700;min-width:56px}
+  td.status{min-width:140px;padding:0 6px;text-align:left}
+  td.del button{border:0;background:transparent;color:#b9b2a8;cursor:pointer;font-size:18px;padding:6px 10px}
+  td.del button:hover{color:var(--err)}
+  tr.pass td{background:var(--ok-weak)}
+  tr.tie td{background:var(--warn-weak)}
+  tr.pass button.mark[aria-pressed=true]{background:#cfeedb;color:var(--ok)}
+  tr.tie button.mark[aria-pressed=true]{background:#f7e3b5;color:var(--warn)}
+  tfoot td{background:#faf8f5;font-size:12px;color:var(--muted);padding:5px 4px;border-top:1px solid var(--line2)}
+  tfoot td.low{color:var(--warn);font-weight:700}
+  .st{display:inline-block;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700}
+  .st.pass{background:var(--ok);color:#fff}
+  .st.tie{background:var(--warn);color:#fff}
+  .st.fail{color:var(--muted);font-weight:400}
+  .empty{padding:26px;text-align:center;color:var(--muted)}
+  .keys{color:var(--muted);font-size:12px;margin-top:8px}
+  kbd{font:11px/1 ui-monospace,Menlo,monospace;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:#fff}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .actions .spacer{flex:1}
+
+  /* result */
+  .summary{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:baseline;margin-bottom:12px}
+  .summary .k{font-size:30px;font-weight:800;letter-spacing:-.02em}
+  .summary .k small{font-size:15px;font-weight:600;color:var(--muted)}
+  .summary .meta{color:var(--muted);font-size:13px}
+  .passlist{background:#faf8f5;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .passlist b{font-size:22px;letter-spacing:.04em}
+  .res td{padding:8px 6px}
+  .res td.l{text-align:left}
+  .stale{opacity:.45}
+  .stalebar{display:none;background:var(--warn-weak);color:var(--warn);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:14px;font-weight:600}
+  .stalebar.show{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+  /* history */
+  details.hist{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:8px;background:#faf8f5}
+  details.hist summary{cursor:pointer;font-weight:600}
+  details.hist summary span{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+  .histbody{margin-top:10px}
+
+  .printhead{display:none}
+  @media print{
+    body{background:#fff}
+    .no-print{display:none!important}
+    .card{border:0;padding:0}
+    .printhead{display:block;margin-bottom:8px}
+    .stalebar{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Top bar: settings + JSON -->
+  <div class="top no-print">
+    <label class="f grow">Номинация<input type="text" id="nomination" placeholder="Beginner · партнёры"></label>
+    <label class="f">Тур<select id="round"></select><span class="sub">далее: <span class="pill" id="nextLabel">1/2</span></span></label>
+    <label class="f">Судей
+      <span class="stepper"><button type="button" id="jMinus" aria-label="Меньше судей">−</button><input type="number" id="judges" min="1" max="15" value="5"><button type="button" id="jPlus" aria-label="Больше судей">+</button></span>
+    </label>
+    <label class="f">Порог, крестов
+      <span class="thr"><input type="number" id="thr" min="1" max="15"><button type="button" class="btn ghost small" id="thrAuto">авто</button></span>
+      <span class="sub" id="thrHint"></span>
+    </label>
+    <label class="f">Мест далее<input type="number" id="quota" min="1" placeholder="—"><span class="sub">пусто = без лимита</span></label>
+    <label class="f">Заходов<input type="number" id="heats" min="1" max="20" value="3"></label>
+    <div class="io">
+      <button type="button" class="btn" id="exportJson" title="Сохранить всё в файл">💾 Сохранить JSON</button>
+      <button type="button" class="btn" id="importBtn" title="Загрузить из файла">📂 Загрузить</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <div class="msg" id="ioMsg" style="margin:-4px 0 12px"></div>
+
+  <!-- Participants -->
+  <section class="card no-print">
+    <h2><span class="n">1</span>Участники<span class="right" id="partCount"></span></h2>
+    <div class="jentry">
+      <textarea id="bulk" class="nums" placeholder="Номера через пробел: 67 3 54 8 22 61 60 69"></textarea>
+      <div class="row" style="flex-direction:column;align-items:stretch">
+        <select id="bulkHeat" class="btn" style="font-weight:400"></select>
+        <button type="button" class="btn" id="bulkAdd">Добавить номера</button>
+      </div>
+    </div>
+    <div class="msg" id="bulkMsg"></div>
+  </section>
+
+  <!-- Marks -->
+  <section class="card no-print">
+    <h2><span class="n">2</span>Кресты — <span id="tableTitle">тур</span></h2>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tabJudge" aria-selected="true">По судье</button>
+      <button class="tab" role="tab" id="tabGrid" aria-selected="false">Сетка</button>
+    </div>
+
+    <div class="pane" id="paneJudge">
+      <div class="judgelist" id="judgeList"></div>
+      <div class="jname"><span style="color:var(--muted);font-size:13px">Имя судьи:</span><input type="text" id="jName" placeholder="Судья 1"></div>
+      <div class="jentry">
+        <div>
+          <textarea id="jNums" class="nums" placeholder="Номера, которым этот судья поставил крест: 67 54 8 69 31"></textarea>
+          <div class="nowlist" id="jNow"></div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn primary" id="jApply" style="font-size:15px;padding:9px 18px">Записать кресты судьи</button>
+            <button type="button" class="btn ghost" id="jNext">и перейти к следующему →</button>
+          </div>
+          <div class="msg" id="jMsg"></div>
+        </div>
+        <div class="hintbox">Берёте листок судьи, вводите номера с крестами и нажимаете «Записать». Список заменяет кресты этого судьи целиком, поэтому повторный ввод того же листка ничего не ломает.<br><br>Номера, которых нет в таблице, не записываются — покажу их отдельно.</div>
+      </div>
+    </div>
+
+    <div class="pane" id="paneGrid" hidden>
+      <div class="chips" id="filter"></div>
+      <div class="tablebox"><table id="grid"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <div class="keys">Клик по клетке ставит/снимает крест. Клавиши: <kbd>1</kbd> поставить, <kbd>0</kbd> снять, <kbd>X</kbd>/<kbd>Пробел</kbd> переключить, стрелки — переход. Клик по имени судьи открывает ввод по судье.</div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn ghost small" id="addEmpty">+ пустая строка</button>
+        <button type="button" class="btn ghost small" id="sortRows">Упорядочить по заходам</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn primary" id="calc">Рассчитать места</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn danger" id="clearMarks">Сбросить кресты</button>
+      <button type="button" class="btn danger" id="clearAll">Новый тур (очистить всё)</button>
+    </div>
+    <div class="msg" id="calcMsg"></div>
+  </section>
+
+  <!-- Result -->
+  <section class="card" id="resultCard" hidden>
+    <div class="printhead"><h1 id="printTitle"></h1></div>
+    <h2 class="no-print"><span class="n">3</span>Результат</h2>
+    <div class="stalebar" id="stale">Кресты изменились после расчёта. <button type="button" class="btn small" id="recalc">Пересчитать</button></div>
+    <div id="resultBody"></div>
+    <div class="actions no-print">
+      <button type="button" class="btn" id="copyRes">Скопировать таблицу (для Google Таблиц)</button>
+      <button type="button" class="btn" id="printRes">Печать</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="transfer">Перенести прошедших в следующий тур →</button>
+    </div>
+    <div class="msg" id="resMsg"></div>
+  </section>
+
+  <!-- History -->
+  <section class="card no-print" id="histCard" hidden>
+    <h2><span class="n">4</span>Прошлые туры этой номинации</h2>
+    <div id="histBody"></div>
+  </section>
+
+  <p class="no-print" style="color:var(--muted);font-size:12px;margin-top:20px">Данные сохраняются в этом браузере автоматически. Чтобы перенести на другой компьютер или подстраховаться — «Сохранить JSON».</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ROUNDS = ['1/32','1/16','1/8','1/4','1/2'];
+  var NEXT = {'1/32':'1/16','1/16':'1/8','1/8':'1/4','1/4':'1/2','1/2':'финал'};
+  var KEY = 'schetnaya-kresty-v2', FORMAT = 'schetnaya-kresty', VERSION = 2;
+
+  function defaults(){
+    return {nomination:'', round:'1/4', judges:5, judgeNames:[], thr:null, quota:'', heats:3,
+            rows:[], result:null, dirty:false, filter:0, seq:1, bulkHeat:'auto', mode:'judge', curJudge:0, history:[]};
+  }
+  function normMarks(m, n){ m = Array.isArray(m) ? m.slice(0,n) : []; while(m.length<n) m.push(false); return m.map(Boolean); }
+  function sanitize(o){
+    o = Object.assign(defaults(), o || {});
+    o.judges = Math.max(1, Math.min(15, parseInt(o.judges,10)||5));
+    o.heats = Math.max(1, Math.min(20, parseInt(o.heats,10)||3));
+    if(ROUNDS.indexOf(o.round)<0) o.round='1/4';
+    o.rows = (Array.isArray(o.rows)?o.rows:[]).map(function(r){ return {id:+r.id||0, num:String(r.num==null?'':r.num), heat:Math.max(1,Math.min(o.heats,parseInt(r.heat,10)||1)), marks:normMarks(r.marks,o.judges)}; });
+    var mx = 0; o.rows.forEach(function(r){ if(!r.id) r.id = ++mx + 100000; mx = Math.max(mx, r.id); });
+    o.seq = Math.max(parseInt(o.seq,10)||1, mx+1);
+    o.judgeNames = Array.isArray(o.judgeNames)?o.judgeNames.map(String):[];
+    o.history = Array.isArray(o.history)?o.history:[];
+    o.curJudge = Math.max(0, Math.min(o.judges-1, parseInt(o.curJudge,10)||0));
+    return o;
+  }
+  function load(){ try{ var t=localStorage.getItem(KEY); return t ? sanitize(JSON.parse(t)) : null; }catch(e){ return null; } }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+  var S = load() || defaults();
+  var $ = function(id){ return document.getElementById(id); };
+  function thr(){ return S.thr != null ? S.thr : Math.ceil(S.judges/2); }
+  function total(r){ var t=0; for(var i=0;i<r.marks.length;i++) if(r.marks[i]) t++; return t; }
+  function nextRound(){ return NEXT[S.round] || 'следующий тур'; }
+  function quota(){ var q=parseInt(S.quota,10); return q>0?q:0; }
+  function numCmp(a,b){ var x=parseFloat(a),y=parseFloat(b); if(!isNaN(x)&&!isNaN(y)&&x!==y) return x-y; return String(a).localeCompare(String(b),'ru',{numeric:true}); }
+  function markDirty(){ if(S.result) S.dirty = true; }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function judgeName(j){ return (S.judgeNames[j]||'').trim() || ('Судья '+(j+1)); }
+  function word(n,a,b,c){ var m10=n%10,m100=n%100; if(m10===1&&m100!==11) return a; if(m10>=2&&m10<=4&&(m100<10||m100>=20)) return b; return c; }
+  function parseNums(text){ return text.split(/[\s,;]+/).map(function(s){return s.trim();}).filter(Boolean); }
+  function showMsg(id,text,kind){ var m=$(id); m.className='msg show '+(kind||'info'); m.textContent=text; clearTimeout(m._t); if(kind!=='err') m._t=setTimeout(function(){m.className='msg';},7000); }
+  function hideMsg(id){ $(id).className='msg'; }
+  function rowById(id){ id=+id; for(var i=0;i<S.rows.length;i++) if(S.rows[i].id===id) return S.rows[i]; return null; }
+  function rowByNum(n){ n=String(n).trim(); for(var i=0;i<S.rows.length;i++) if(S.rows[i].num.trim()===n) return S.rows[i]; return null; }
+  function dupSet(){ var c={},d={}; S.rows.forEach(function(r){var n=r.num.trim(); if(!n)return; c[n]=(c[n]||0)+1; if(c[n]>1)d[n]=true;}); return d; }
+  function judgeCount(j){ var t=0; S.rows.forEach(function(r){ if(r.marks[j]) t++; }); return t; }
+
+  function renderAll(){ renderSettings(); renderJudge(); renderTable(); renderResult(); renderHistory(); }
+
+  /* ---------- Settings ---------- */
+  function renderSettings(){
+    var rs=$('round'); rs.innerHTML='';
+    ROUNDS.forEach(function(r){ var o=document.createElement('option'); o.value=r; o.textContent=r; rs.appendChild(o); });
+    rs.value=S.round; $('nomination').value=S.nomination; $('judges').value=S.judges; $('quota').value=S.quota; $('heats').value=S.heats;
+    syncLabels(); renderBulkHeat();
+  }
+  function syncLabels(){
+    $('nextLabel').textContent=nextRound();
+    $('thr').value=thr(); $('thrAuto').style.visibility = S.thr!=null?'visible':'hidden';
+    $('thrHint').textContent = S.thr!=null ? 'вручную (авто = '+Math.ceil(S.judges/2)+')' : 'авто: ≥ половины ('+Math.ceil(S.judges/2)+' из '+S.judges+')';
+    $('tableTitle').textContent=(S.nomination?S.nomination+', ':'')+'тур '+S.round;
+    $('transfer').hidden = !(NEXT[S.round] && ROUNDS.indexOf(NEXT[S.round])>=0);
+    $('partCount').textContent = S.rows.length ? S.rows.length+' '+word(S.rows.length,'участник','участника','участников') : '';
+  }
+  function renderBulkHeat(){
+    var sel=$('bulkHeat'); sel.innerHTML='';
+    var o=document.createElement('option'); o.value='auto'; o.textContent='Поровну по '+S.heats+' '+word(S.heats,'заходу','заходам','заходам'); sel.appendChild(o);
+    for(var h=1;h<=S.heats;h++){ o=document.createElement('option'); o.value=String(h); o.textContent='Все в заход '+h; sel.appendChild(o); }
+    sel.value=(S.bulkHeat==='auto'||parseInt(S.bulkHeat,10)<=S.heats)?S.bulkHeat:'auto';
+  }
+  function setJudges(n){
+    n=Math.max(1,Math.min(15,parseInt(n,10)||1));
+    if(n===S.judges){ $('judges').value=n; return; }
+    S.judges=n; S.rows.forEach(function(r){ r.marks=normMarks(r.marks,n); }); S.judgeNames=S.judgeNames.slice(0,n);
+    if(S.thr!=null&&S.thr>n) S.thr=n; if(S.curJudge>=n) S.curJudge=n-1;
+    markDirty(); $('judges').value=n; syncLabels(); renderJudge(); renderTable(); renderResult(); save();
+  }
+  $('nomination').addEventListener('input',function(e){ S.nomination=e.target.value; syncLabels(); renderResult(); save(); });
+  $('round').addEventListener('change',function(e){ S.round=e.target.value; markDirty(); syncLabels(); renderResult(); save(); });
+  $('judges').addEventListener('change',function(e){ setJudges(e.target.value); });
+  $('jMinus').addEventListener('click',function(){ setJudges(S.judges-1); });
+  $('jPlus').addEventListener('click',function(){ setJudges(S.judges+1); });
+  $('thr').addEventListener('change',function(e){ var v=parseInt(e.target.value,10); if(!(v>=1)) S.thr=null; else { v=Math.min(v,S.judges); S.thr=(v===Math.ceil(S.judges/2))?null:v; } markDirty(); syncLabels(); renderTable(); renderResult(); save(); });
+  $('thrAuto').addEventListener('click',function(){ S.thr=null; markDirty(); syncLabels(); renderTable(); renderResult(); save(); });
+  $('quota').addEventListener('change',function(e){ var v=parseInt(e.target.value,10); S.quota=v>0?String(v):''; e.target.value=S.quota; markDirty(); renderResult(); save(); });
+  $('heats').addEventListener('change',function(e){ var v=Math.max(1,Math.min(20,parseInt(e.target.value,10)||1)); S.heats=v; e.target.value=v; S.rows.forEach(function(r){ if(r.heat>v) r.heat=v; }); if(S.filter>v) S.filter=0; renderBulkHeat(); renderTable(); renderResult(); save(); });
+  $('bulkHeat').addEventListener('change',function(e){ S.bulkHeat=e.target.value; save(); });
+
+  /* ---------- Participants ---------- */
+  function newRow(num,heat){ return {id:S.seq++, num:String(num), heat:heat||1, marks:normMarks([],S.judges)}; }
+  function distribute(list,heats){ var per=Math.ceil(list.length/heats)||1; return list.map(function(n,i){ return Math.min(heats,Math.floor(i/per)+1); }); }
+  $('bulkAdd').addEventListener('click',function(){
+    var raw=parseNums($('bulk').value);
+    if(!raw.length){ showMsg('bulkMsg','Введите хотя бы один номер.','warn'); return; }
+    var have={}; S.rows.forEach(function(r){ if(r.num.trim()) have[r.num.trim()]=true; });
+    var add=[],skipped=[]; raw.forEach(function(n){ if(have[n]) skipped.push(n); else { have[n]=true; add.push(n); } });
+    var heats=S.bulkHeat==='auto'?distribute(add,S.heats):add.map(function(){return parseInt(S.bulkHeat,10)||1;});
+    add.forEach(function(n,i){ S.rows.push(newRow(n,heats[i])); });
+    if(add.length) markDirty();
+    $('bulk').value='';
+    showMsg('bulkMsg','Добавлено: '+add.length+'.'+(skipped.length?' Уже были, пропущены: '+skipped.join(', ')+'.':''), skipped.length?'warn':'info');
+    syncLabels(); renderJudge(); renderTable(); renderResult(); save();
+  });
+  $('bulk').addEventListener('keydown',function(e){ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); $('bulkAdd').click(); } });
+  $('addEmpty').addEventListener('click',function(){
+    var h=S.filter||(S.rows.length?S.rows[S.rows.length-1].heat:1);
+    S.rows.push(newRow('',h)); syncLabels(); renderTable(); save();
+    var inputs=document.querySelectorAll('td.num input'); if(inputs.length) inputs[inputs.length-1].focus();
+  });
+
+  /* ---------- Tabs ---------- */
+  function setMode(m){ S.mode=m; $('tabJudge').setAttribute('aria-selected',String(m==='judge')); $('tabGrid').setAttribute('aria-selected',String(m==='grid')); $('paneJudge').hidden=m!=='judge'; $('paneGrid').hidden=m!=='grid'; save(); if(m==='judge') renderJudge(); else renderTable(); }
+  $('tabJudge').addEventListener('click',function(){ setMode('judge'); });
+  $('tabGrid').addEventListener('click',function(){ setMode('grid'); });
+
+  /* ---------- Judge mode ---------- */
+  function renderJudge(){
+    var box=$('judgeList'); box.innerHTML='';
+    for(var j=0;j<S.judges;j++){
+      var b=document.createElement('button'); b.type='button'; b.className='jbtn'; var c=judgeCount(j);
+      if(!c) b.classList.add('empty');
+      b.setAttribute('aria-pressed',String(j===S.curJudge));
+      b.innerHTML='<span>'+esc(judgeName(j))+'</span><span class="c">'+(c?c+' '+word(c,'крест','креста','крестов'):'не введено')+'</span>';
+      (function(j){ b.addEventListener('click',function(){ S.curJudge=j; save(); renderJudge(); $('jNums').focus(); }); })(j);
+      box.appendChild(b);
+    }
+    var j=S.curJudge;
+    $('jName').value=S.judgeNames[j]||''; $('jName').placeholder='Судья '+(j+1);
+    var cur=S.rows.filter(function(r){return r.marks[j]&&r.num.trim();}).map(function(r){return r.num;}).sort(numCmp);
+    $('jNums').value=cur.join(' ');
+    $('jNow').innerHTML = cur.length ? 'Сейчас записано: <b>'+esc(cur.join(', '))+'</b> ('+cur.length+')' : 'У этого судьи крестов пока нет.';
+    $('jNext').disabled = j>=S.judges-1;
+  }
+  $('jName').addEventListener('input',function(e){ S.judgeNames[S.curJudge]=e.target.value; save(); var b=$('judgeList').children[S.curJudge]; if(b) b.firstChild.textContent=judgeName(S.curJudge); });
+  function applyJudge(){
+    var j=S.curJudge, nums=parseNums($('jNums').value), unknown=[], seen={}, dupsIn=[];
+    nums.forEach(function(n){ if(seen[n]) dupsIn.push(n); seen[n]=true; });
+    var set={}; nums.forEach(function(n){ if(rowByNum(n)) set[n]=true; else unknown.push(n); });
+    S.rows.forEach(function(r){ r.marks[j]=!!set[r.num.trim()]; });
+    markDirty(); save(); renderJudge(); renderTable(); renderResult();
+    var c=judgeCount(j), t=judgeName(j)+': записано '+c+' '+word(c,'крест','креста','крестов')+'.';
+    var kind='info';
+    if(unknown.length){ t+='\nНет в таблице участников, не записаны: '+unknown.join(', ')+'. Добавьте их в блоке 1 и повторите.'; kind='err'; }
+    if(dupsIn.length){ t+='\nНомер повторяется в списке: '+dupsIn.join(', ')+' (учтён один раз).'; if(kind!=='err') kind='warn'; }
+    showMsg('jMsg',t,kind);
+    return !unknown.length;
+  }
+  $('jApply').addEventListener('click',applyJudge);
+  $('jNext').addEventListener('click',function(){ if(applyJudge()&&S.curJudge<S.judges-1){ S.curJudge++; save(); renderJudge(); $('jNums').focus(); } });
+  $('jNums').addEventListener('keydown',function(e){ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); $('jNext').disabled?applyJudge():$('jNext').click(); } });
+
+  /* ---------- Grid ---------- */
+  function visibleRows(){ return S.rows.filter(function(r){ return !S.filter||r.heat===S.filter; }); }
+  function renderFilter(){
+    var box=$('filter'); box.innerHTML='';
+    var mk=function(val,label,cnt){ var b=document.createElement('button'); b.type='button'; b.className='chip'; b.setAttribute('aria-pressed',String(S.filter===val)); b.innerHTML=esc(label)+'<small>'+cnt+'</small>'; b.addEventListener('click',function(){ S.filter=val; save(); renderTable(); }); box.appendChild(b); };
+    mk(0,'Все заходы',S.rows.length);
+    for(var h=1;h<=S.heats;h++) mk(h,'Заход '+h,S.rows.filter(function(r){return r.heat===h;}).length);
+  }
+  function renderTable(){
+    renderFilter();
+    var g=$('grid'), thead=g.tHead, tbody=g.tBodies[0], tfoot=g.tFoot, showRes=S.result&&!S.dirty;
+    var h='<tr><th>№</th><th>Заход</th>';
+    for(var j=0;j<S.judges;j++) h+='<th><button type="button" class="jh" data-j="'+j+'" title="Ввести кресты этого судьи списком">'+esc(judgeName(j))+'</button></th>';
+    h+='<th>Итого</th><th>Место</th><th>Статус</th><th></th></tr>'; thead.innerHTML=h;
+    var rows=visibleRows();
+    if(!rows.length){ tbody.innerHTML='<tr><td class="empty" colspan="'+(S.judges+6)+'">'+(S.rows.length?'В этом заходе пока нет участников.':'Добавьте номера участников в блоке 1.')+'</td></tr>'; tfoot.innerHTML=''; return; }
+    var dups=dupSet(), html='';
+    rows.forEach(function(r,ri){
+      var res=showRes?S.result.byId[r.id]:null;
+      html+='<tr data-id="'+r.id+'" class="'+(res?res.status:'')+'">';
+      html+='<td class="num"><input type="text" inputmode="numeric" value="'+esc(r.num)+'" class="'+(dups[r.num.trim()]?'dup':'')+'" aria-label="Номер" placeholder="№"></td>';
+      html+='<td class="heat"><select aria-label="Заход">'; for(var hh=1;hh<=S.heats;hh++) html+='<option value="'+hh+'"'+(r.heat===hh?' selected':'')+'>'+hh+'</option>'; html+='</select></td>';
+      for(var j=0;j<S.judges;j++) html+='<td class="markc"><button type="button" class="mark" data-r="'+ri+'" data-c="'+j+'" aria-pressed="'+(r.marks[j]?'true':'false')+'" aria-label="'+esc(judgeName(j))+', № '+esc(r.num||'—')+'">✕</button></td>';
+      html+='<td class="tot">'+total(r)+'<span class="of">/'+S.judges+'</span></td><td class="place">'+(res?esc(res.place):'')+'</td><td class="status">'+(res?statusHtml(res.status):'')+'</td>';
+      html+='<td class="del"><button type="button" title="Удалить строку" aria-label="Удалить">×</button></td></tr>';
+    });
+    tbody.innerHTML=html;
+    var f='<tr><td colspan="2">крестов у судьи</td>';
+    for(var j=0;j<S.judges;j++){ var c=judgeCount(j); f+='<td class="'+(c?'':'low')+'">'+c+'</td>'; }
+    f+='<td colspan="4"></td></tr>'; tfoot.innerHTML=f;
+  }
+  function statusHtml(st){ if(st==='pass') return '<span class="st pass">Прошёл в '+esc(S.result.next)+'</span>'; if(st==='tie') return '<span class="st tie">Перетанцовка</span>'; return '<span class="st fail">—</span>'; }
+  function setMark(btn,val){
+    var tr=btn.closest('tr'), r=rowById(tr.dataset.id), c=+btn.dataset.c; if(!r) return;
+    var v=(val===undefined)?!r.marks[c]:val; if(r.marks[c]===v) return;
+    r.marks[c]=v; btn.setAttribute('aria-pressed',String(v));
+    tr.querySelector('td.tot').innerHTML=total(r)+'<span class="of">/'+S.judges+'</span>';
+    var fc=$('grid').tFoot.querySelectorAll('td')[c+1]; if(fc){ var cnt=judgeCount(c); fc.textContent=cnt; fc.className=cnt?'':'low'; }
+    if(S.result&&!S.dirty){ S.dirty=true; renderTable(); renderResult(); focusCell(+btn.dataset.r,c); }
+    save();
+  }
+  function focusCell(r,c){ var b=document.querySelector('button.mark[data-r="'+r+'"][data-c="'+c+'"]'); if(b) b.focus(); }
+  var tb=$('grid').tBodies[0];
+  tb.addEventListener('click',function(e){
+    var b=e.target.closest('button.mark'); if(b){ setMark(b); return; }
+    var d=e.target.closest('td.del button'); if(d){ var id=+d.closest('tr').dataset.id; S.rows=S.rows.filter(function(r){return r.id!==id;}); markDirty(); syncLabels(); renderTable(); renderResult(); save(); }
+  });
+  tb.addEventListener('keydown',function(e){
+    var b=e.target.closest('button.mark');
+    if(b){ var r=+b.dataset.r,c=+b.dataset.c,k=e.key;
+      if(k==='1'){setMark(b,true);e.preventDefault();} else if(k==='0'||k==='Backspace'||k==='Delete'){setMark(b,false);e.preventDefault();}
+      else if(/^[xXхХ ]$/.test(k)){setMark(b);e.preventDefault();}
+      else if(k==='ArrowRight'){focusCell(r,Math.min(S.judges-1,c+1));e.preventDefault();} else if(k==='ArrowLeft'){focusCell(r,Math.max(0,c-1));e.preventDefault();}
+      else if(k==='ArrowDown'){focusCell(r+1,c);e.preventDefault();} else if(k==='ArrowUp'){focusCell(Math.max(0,r-1),c);e.preventDefault();}
+      return; }
+    if(e.target.matches('td.num input')&&e.key==='Enter'){ e.preventDefault(); var inputs=Array.prototype.slice.call(tb.querySelectorAll('td.num input')); var i=inputs.indexOf(e.target); if(i>=0&&i<inputs.length-1) inputs[i+1].focus(); else $('addEmpty').click(); }
+  });
+  tb.addEventListener('input',function(e){ if(e.target.matches('td.num input')){ var r=rowById(e.target.closest('tr').dataset.id); if(!r)return; r.num=e.target.value; markDirty(); save(); var d=dupSet(); tb.querySelectorAll('td.num input').forEach(function(inp){ inp.classList.toggle('dup',!!d[inp.value.trim()]); }); } });
+  tb.addEventListener('change',function(e){ if(e.target.matches('td.num input')) renderResult(); if(e.target.matches('td.heat select')){ var r=rowById(e.target.closest('tr').dataset.id); if(!r)return; r.heat=+e.target.value; save(); renderTable(); renderResult(); } });
+  $('grid').tHead.addEventListener('click',function(e){ var b=e.target.closest('button.jh'); if(b){ S.curJudge=+b.dataset.j; setMode('judge'); $('jNums').focus(); } });
+  $('sortRows').addEventListener('click',function(){ S.rows.sort(function(a,b){return a.heat-b.heat||numCmp(a.num,b.num);}); save(); renderTable(); });
+
+  /* ---------- Calculation ---------- */
+  function calculate(){
+    hideMsg('calcMsg');
+    var valid=S.rows.filter(function(r){return r.num.trim()!=='';});
+    if(!valid.length){ showMsg('calcMsg','В таблице нет ни одного номера.','err'); return; }
+    var d=Object.keys(dupSet()); if(d.length){ showMsg('calcMsg','Номер повторяется: '+d.join(', ')+'. Исправьте и нажмите «Рассчитать» ещё раз.','err'); return; }
+    var emptyJ=[]; for(var j=0;j<S.judges;j++) if(!judgeCount(j)) emptyJ.push(judgeName(j));
+    var T=thr(), Q=quota();
+    var sorted=valid.slice().sort(function(a,b){return total(b)-total(a)||numCmp(a.num,b.num);});
+    var byId={}, i=0;
+    while(i<sorted.length){ var t=total(sorted[i]), k=i; while(k+1<sorted.length&&total(sorted[k+1])===t) k++; var place=(i===k)?String(i+1):(i+1)+'–'+(k+1); for(var q=i;q<=k;q++) byId[sorted[q].id]={place:place,total:t,status:t>=T?'pass':'fail'}; i=k+1; }
+    var eligible=sorted.filter(function(r){return total(r)>=T;}), tie=null;
+    if(Q&&eligible.length>Q){
+      var border=total(eligible[Q-1]);
+      var above=eligible.filter(function(r){return total(r)>border;}), same=eligible.filter(function(r){return total(r)===border;}), below=eligible.filter(function(r){return total(r)<border;});
+      below.forEach(function(r){byId[r.id].status='fail';});
+      if(above.length+same.length>Q){ same.forEach(function(r){byId[r.id].status='tie';}); tie={spots:Q-above.length,nums:same.map(function(r){return r.num;}),crosses:border}; }
+    }
+    var passCount=sorted.filter(function(r){return byId[r.id].status==='pass';}).length;
+    S.result={byId:byId,order:sorted.map(function(r){return r.id;}),passCount:passCount,total:sorted.length,next:nextRound(),round:S.round,thr:T,judges:S.judges,quota:Q,tie:tie,at:Date.now()};
+    S.dirty=false; save(); renderTable(); renderResult();
+    var m=[];
+    if(tie) m.push('Перетанцовка: на '+tie.spots+' '+word(tie.spots,'место','места','мест')+' претендуют № '+tie.nums.join(', ')+' (по '+tie.crosses+' '+word(tie.crosses,'кресту','креста','крестов')+'). Добавьте кресты за перетанцовку и снова нажмите «Рассчитать».');
+    if(emptyJ.length) m.push('Внимание: нет ни одного креста у '+emptyJ.join(', ')+'. Проверьте, что листки введены.');
+    if(m.length) showMsg('calcMsg',m.join('\n'),'warn');
+    $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('calc').addEventListener('click',calculate);
+  $('recalc').addEventListener('click',calculate);
+
+  /* ---------- Result ---------- */
+  function resultRows(R){ return R.order.map(rowById).filter(function(r){return r&&R.byId[r.id];}); }
+  function renderResult(){
+    var card=$('resultCard'); if(!S.result){ card.hidden=true; return; } card.hidden=false;
+    var R=S.result; $('stale').classList.toggle('show',!!S.dirty);
+    $('printTitle').textContent=(S.nomination?S.nomination+' — ':'')+'тур '+R.round;
+    var rows=resultRows(R), passed=rows.filter(function(r){return R.byId[r.id].status==='pass';}).map(function(r){return r.num;}).sort(numCmp);
+    var h='<div class="'+(S.dirty?'stale':'')+'">';
+    h+='<div class="summary"><div class="k">'+R.passCount+' <small>из '+R.total+' прошли в '+esc(R.next)+'</small></div><div class="meta">Тур '+esc(R.round)+' · порог ≥ '+R.thr+' из '+R.judges+(R.quota?' · мест: '+R.quota:'')+'</div></div>';
+    if(R.tie) h+='<div class="msg show warn" style="margin:0 0 12px">Перетанцовка за '+R.tie.spots+' '+word(R.tie.spots,'место','места','мест')+': № '+esc(R.tie.nums.join(', '))+'</div>';
+    h+='<div class="passlist"><span>Прошли в '+esc(R.next)+':</span> <b>'+(passed.length?esc(passed.join(', ')):'—')+'</b>'+(passed.length?' <button type="button" class="btn ghost small no-print" id="copyNums">Скопировать номера</button>':'')+'</div>';
+    h+=resultTable(R,rows)+'</div>';
+    $('resultBody').innerHTML=h;
+    var cn=$('copyNums'); if(cn) cn.addEventListener('click',function(){ copyText(passed.join(', '),'Номера скопированы.'); });
+  }
+  function resultTable(R,rows,names){
+    names=names||S.judgeNames;
+    var h='<div class="tablebox"><table class="res"><thead><tr><th>Место</th><th>№</th><th>Заход</th>';
+    for(var j=0;j<R.judges;j++) h+='<th>'+esc((names[j]||'').trim()||('Судья '+(j+1)))+'</th>';
+    h+='<th>Крестов</th><th class="l">Статус</th></tr></thead><tbody>';
+    rows.forEach(function(r){ var x=R.byId[r.id]; h+='<tr class="'+x.status+'"><td><b>'+esc(x.place)+'</b></td><td><b>'+esc(r.num)+'</b></td><td>'+r.heat+'</td>'; for(var j=0;j<R.judges;j++) h+='<td>'+(r.marks[j]?'✕':'')+'</td>'; h+='<td><b>'+x.total+'</b></td><td class="l">'+(x.status==='pass'?'<span class="st pass">Прошёл в '+esc(R.next)+'</span>':x.status==='tie'?'<span class="st tie">Перетанцовка</span>':'<span class="st fail">—</span>')+'</td></tr>'; });
+    return h+'</tbody></table></div>';
+  }
+  function copyText(text,okMsg){
+    var done=function(){showMsg('resMsg',okMsg,'info');};
+    var fb=function(){ var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');done();}catch(e){showMsg('resMsg','Не удалось скопировать автоматически.','err');} document.body.removeChild(ta); };
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,fb); else fb(); }catch(e){fb();}
+  }
+  $('copyRes').addEventListener('click',function(){
+    var R=S.result; if(!R) return; var lines=[(S.nomination?S.nomination+' — ':'')+'тур '+R.round];
+    var head=['Место','№','Заход']; for(var j=0;j<R.judges;j++) head.push(judgeName(j)); head.push('Крестов','Статус'); lines.push(head.join('\t'));
+    resultRows(R).forEach(function(r){ var x=R.byId[r.id], row=[x.place,r.num,r.heat]; for(var j=0;j<R.judges;j++) row.push(r.marks[j]?1:''); row.push(x.total,x.status==='pass'?'Прошёл в '+R.next:(x.status==='tie'?'Перетанцовка':'')); lines.push(row.join('\t')); });
+    copyText(lines.join('\n'),'Таблица скопирована. Вставьте в Google Таблицу через Ctrl+V.');
+  });
+  $('printRes').addEventListener('click',function(){ window.print(); });
+
+  /* ---------- History ---------- */
+  function renderHistory(){
+    var card=$('histCard'); if(!S.history.length){ card.hidden=true; return; } card.hidden=false;
+    var h=''; S.history.slice().reverse().forEach(function(e,idx){
+      var i=S.history.length-1-idx, d=new Date(e.at);
+      h+='<details class="hist"><summary>'+esc(e.nomination||'Без названия')+' — тур '+esc(e.round)+'<span>прошли: '+esc(e.passed.join(', ')||'—')+' · '+d.toLocaleString('ru-RU')+'</span></summary><div class="histbody">';
+      h+=resultTable(e.result,e.rows.filter(function(r){return e.result.byId[r.id];}),e.judgeNames);
+      h+='<div class="row" style="margin-top:8px"><button type="button" class="btn small" data-restore="'+i+'">Вернуться к этому туру</button><button type="button" class="btn ghost small danger" data-drop="'+i+'">Удалить из истории</button></div></div></details>';
+    });
+    $('histBody').innerHTML=h;
+  }
+  $('histBody').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.restore!=null){
+      if(!b.dataset.armed){ b.dataset.armed='1'; b.classList.add('armed'); b.textContent='Текущий тур будет заменён. Точно?'; setTimeout(function(){delete b.dataset.armed;b.classList.remove('armed');b.textContent='Вернуться к этому туру';},3500); return; }
+      var e2=S.history[+b.dataset.restore]; S.history.splice(+b.dataset.restore,1);
+      Object.assign(S,{nomination:e2.nomination,round:e2.round,judges:e2.judges,judgeNames:e2.judgeNames,thr:e2.thr,quota:e2.quota,heats:e2.heats,rows:e2.rows,result:e2.result,dirty:false,filter:0});
+      S=sanitize(S); save(); renderAll(); window.scrollTo({top:0,behavior:'smooth'});
+    }
+    if(b.dataset.drop!=null){ S.history.splice(+b.dataset.drop,1); save(); renderHistory(); }
+  });
+
+  /* ---------- JSON export / import ---------- */
+  function slug(s){ return String(s||'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,40); }
+  $('exportJson').addEventListener('click',function(){
+    var now=new Date(), pad=function(n){return (n<10?'0':'')+n;};
+    var payload={format:FORMAT,version:VERSION,exportedAt:now.toISOString(),state:S};
+    var name='kresty_'+(slug(S.nomination)||'tur')+'_'+S.round.replace('/','-')+'_'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'_'+pad(now.getHours())+pad(now.getMinutes())+'.json';
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    showMsg('ioMsg','Сохранено: '+name,'info');
+  });
+  $('importBtn').addEventListener('click',function(){ $('importFile').value=''; $('importFile').click(); });
+  $('importFile').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0]; if(!f) return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      var data; try{ data=JSON.parse(rd.result); }catch(err){ showMsg('ioMsg','Это не JSON-файл или он повреждён.','err'); return; }
+      var st=data&&data.format===FORMAT?data.state:(data&&Array.isArray(data.rows)?data:null);
+      if(!st){ showMsg('ioMsg','Файл не похож на сохранение этого инструмента.','err'); return; }
+      var incoming=sanitize(st);
+      var hasData=S.rows.length||S.history.length;
+      if(hasData&&!window.confirm('Заменить текущие данные ('+(S.nomination||'без названия')+', тур '+S.round+', '+S.rows.length+' уч.) данными из файла ('+(incoming.nomination||'без названия')+', тур '+incoming.round+', '+incoming.rows.length+' уч.)?')) return;
+      S=incoming; save(); renderAll(); setMode(S.mode);
+      showMsg('ioMsg','Загружено: '+(S.nomination||'без названия')+', тур '+S.round+', '+S.rows.length+' '+word(S.rows.length,'участник','участника','участников')+(data.exportedAt?' · сохранено '+new Date(data.exportedAt).toLocaleString('ru-RU'):''),'info');
+    };
+    rd.readAsText(f);
+  });
+
+  /* ---------- Two-step confirm ---------- */
+  function armed(btn,label,action){
+    var orig=btn.textContent;
+    btn.addEventListener('click',function(){
+      if(btn.dataset.armed){ clearTimeout(btn._t); delete btn.dataset.armed; btn.classList.remove('armed'); btn.textContent=orig; action(); return; }
+      btn.dataset.armed='1'; btn.classList.add('armed'); btn.textContent=label;
+      btn._t=setTimeout(function(){delete btn.dataset.armed;btn.classList.remove('armed');btn.textContent=orig;},3500);
+    });
+  }
+  armed($('clearMarks'),'Точно сбросить все кресты?',function(){ S.rows.forEach(function(r){r.marks=normMarks([],S.judges);}); S.result=null; S.dirty=false; hideMsg('calcMsg'); save(); renderJudge(); renderTable(); renderResult(); });
+  armed($('clearAll'),'Точно очистить всё?',function(){
+    var keep={judges:S.judges,judgeNames:S.judgeNames,heats:S.heats,round:S.round,nomination:S.nomination,thr:S.thr,quota:S.quota,seq:S.seq,bulkHeat:S.bulkHeat,mode:S.mode,history:S.history};
+    S=Object.assign(defaults(),keep); hideMsg('calcMsg'); save(); renderAll();
+  });
+  armed($('transfer'),'Перенести? Текущий тур уйдёт в историю',function(){
+    var R=S.result; if(!R) return;
+    if(S.dirty){ showMsg('resMsg','Сначала нажмите «Пересчитать».','err'); return; }
+    var nums=resultRows(R).filter(function(r){return R.byId[r.id].status==='pass';}).map(function(r){return r.num;}).sort(numCmp);
+    if(!nums.length){ showMsg('resMsg','Нет прошедших участников.','err'); return; }
+    if(R.tie){ showMsg('resMsg','Сначала проведите перетанцовку: № '+R.tie.nums.join(', ')+'.','err'); return; }
+    var nr=NEXT[S.round]; if(ROUNDS.indexOf(nr)<0) return;
+    S.history.push({at:Date.now(),nomination:S.nomination,round:S.round,judges:S.judges,judgeNames:S.judgeNames.slice(),thr:S.thr,quota:S.quota,heats:S.heats,rows:JSON.parse(JSON.stringify(S.rows)),result:R,passed:nums});
+    S.round=nr; S.result=null; S.dirty=false; S.filter=0; S.curJudge=0;
+    var heats=distribute(nums,S.heats); S.rows=nums.map(function(n,i){return newRow(n,heats[i]);});
+    hideMsg('calcMsg'); save(); renderAll(); window.scrollTo({top:0,behavior:'smooth'});
+    showMsg('bulkMsg','Тур '+nr+': перенесено '+nums.length+' '+word(nums.length,'участник','участника','участников')+'. Проверьте заходы и вводите кресты.','info');
+  });
+
+  renderAll(); setMode(S.mode);
+})();
+</script>
+</body>
+</html>
