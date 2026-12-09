@@ -7,6 +7,7 @@
 
 @import "reset";
 @import "variables";
+@import "theme";
 @import "custom";
 // Syntax highlighting @import is at the bottom of this file
 
@@ -19,9 +20,9 @@ html {
 }
 
 body {
-  background: $white;
+  background: var(--bg);
   font: 18px/1.4 $helvetica;
-  color: $darkGray;
+  color: var(--text);
 }
 
 .container {
@@ -33,7 +34,7 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: $helveticaNeue;
-  color: $darkerGray;
+  color: var(--text-strong);
   font-weight: bold;
 
   line-height: 1.7;
@@ -63,7 +64,7 @@ h3 {
 
 h4 {
   font-size: 18px;
-  color: $gray;
+  color: var(--muted);
 }
 
 p {
@@ -71,12 +72,12 @@ p {
 }
 
 a {
-  color: $blue;
+  color: var(--link);
   text-decoration: none;
   cursor: pointer;
 
   &:hover, &:active {
-    color: $blue;
+    color: var(--link);
   }
 }
 
@@ -120,18 +121,18 @@ img {
 
 .date {
   font-style: italic;
-  color: $gray;
+  color: var(--muted);
 }
 
 // Specify the color of the selection
 ::-moz-selection {
-  color: $black;
-  background: $lightGray;
+  color: var(--text-strong);
+  background: var(--selection);
 }
 
 ::selection {
-  color: $black;
-  background: $lightGray;
+  color: var(--text-strong);
+  background: var(--selection);
 }
 
 // Nicolas Gallagher's micro clearfix hack
@@ -160,7 +161,7 @@ img {
 
 .masthead {
   padding: 20px 0;
-  border-bottom: 1px solid $lightGray;
+  border-bottom: 1px solid var(--line);
 
   //@include mobile {
   //  text-align: center;
@@ -196,7 +197,7 @@ img {
 
 .site-name {
   margin: 0;
-  color: $darkGray;
+  color: var(--text);
   cursor: pointer;
   font-family: $helveticaNeue;
   font-weight: 300;
@@ -206,7 +207,7 @@ img {
 
 .site-description {
   margin: -5px 0 0 0;
-  color: $gray;
+  color: var(--muted);
   font-size: 16px;
 
   @include mobile {
@@ -219,25 +220,71 @@ nav {
   margin-top: 23px; // @TODO: Vertically middle align
   font-family: $helveticaNeue;
   font-size: 18px;
+  display: flex;
+  align-items: center;
 
   @include mobile {
     float: none;
     margin-top: 9px;
-    display: block;
     font-size: 16px;
+    clear: both;
   }
 
   a {
     margin-left: 20px;
-    color: $darkGray;
+    color: var(--text);
     text-align: right;
     font-weight: 300;
     letter-spacing: 1px;
 
     @include mobile {
-      margin: 0 10px;
-      color: $blue;
+      margin: 0 20px 0 0;
+      color: var(--link);
     }
+  }
+
+  .theme-toggle {
+    margin-left: 20px;
+
+    @include mobile {
+      margin-left: auto;
+    }
+  }
+}
+
+//
+// Theme toggle (the same button sits in the masthead and on the landing)
+//
+
+.theme-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+
+  &:hover {
+    border-color: var(--muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  &__icon::before {
+    content: var(--theme-icon);
+    font-size: 18px;
   }
 }
 
@@ -247,7 +294,7 @@ nav {
 
 .posts > .post {
   padding-bottom: 2em;
-  border-bottom: 1px solid $lightGray;
+  border-bottom: 1px solid var(--line);
 }
 
 .posts > .post:last-child {
@@ -258,9 +305,9 @@ nav {
 .post {
   blockquote {
     margin: 1.8em .8em;
-    border-left: 2px solid $gray;
+    border-left: 2px solid var(--muted);
     padding: 0.1em 1em;
-    color: $gray;
+    color: var(--muted);
     font-size: 22px;
     font-style: italic;
   }
@@ -278,7 +325,7 @@ nav {
     display: flex;
     gap: 1em;
     align-items: baseline;
-    color: $gray;
+    color: var(--muted);
     font-size: 15px;
   }
 
@@ -302,13 +349,13 @@ nav {
   .tg-media-note,
   .tg-reply,
   .tg-forwarded {
-    color: $gray;
+    color: var(--muted);
     font-style: italic;
   }
 
   .post-date {
     font-size: 18px;
-    color: $gray;
+    color: var(--muted);
     margin-bottom: 0.5em;
 
     a {
@@ -317,7 +364,7 @@ nav {
   }
 
   .spoiler {
-    background: $darkGray;
+    background: var(--text);
     color: transparent;
     border-radius: 3px;
     cursor: pointer;
@@ -331,7 +378,7 @@ nav {
   }
 
   .tg-poll {
-    border: 1px solid $lightGray;
+    border: 1px solid var(--line);
     border-radius: 4px;
     padding: 0.5em 1em;
     margin: 1em 0;
@@ -342,7 +389,7 @@ nav {
     }
 
     .tg-votes {
-      color: $gray;
+      color: var(--muted);
       font-size: 14px;
     }
   }
@@ -360,7 +407,7 @@ nav {
   //margin-top: 50px;
   //border-top: 1px solid #ddd;
   //border-bottom: 1px solid #ddd;
-  background-color: $lightGray;
+  background-color: var(--surface);
 }
 
 footer {
@@ -372,3 +419,4 @@ footer {
 // ... Otherwise it really bloats up the top of the CSS file and makes it difficult to find the start
 @import "highlights";
 @import "svg-icons";
+@import "landing";

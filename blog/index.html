@@ -1,0 +1,55 @@
+---
+layout: default
+title: Блог
+---
+
+<div class="posts">
+    {% for post in paginator.posts %}
+    <article class="post{% if post.telegram_id %} post--telegram{% endif %}" data-url="{{ site.baseurl }}{{ post.url }}">
+
+        {% if post.telegram_id %}
+        <h2 class="post-date"><a href="{{ site.baseurl }}{{ post.url }}">{{ post.date | date: "%d.%m.%Y" }}</a></h2>
+        {% else %}
+        <h1><a href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a></h1>
+        {% endif %}
+
+        <div class="entry">
+            {% if post.telegram_id %}{{ post.content }}{% else %}{{ post.excerpt }}{% endif %}
+        </div>
+
+        <div class="post-meta">
+            {% if post.telegram_id %}
+            <a href="{{ site.baseurl }}{{ post.url }}" class="permalink">Ссылка на пост</a>
+            {% if post.telegram %}<a href="{{ post.telegram }}" target="_blank" rel="noopener" class="telegram-link">Открыть в Telegram</a>{% endif %}
+            {% else %}
+            <span class="date">{{ post.date | date: "%d.%m.%Y" }}</span>
+            <a href="{{ site.baseurl }}{{ post.url }}" class="read-more">Далее...</a>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+
+<div class="pagination">
+    <div>
+        {% if paginator.previous_page %}
+        <a href="{{ site.baseurl }}{{ paginator.previous_page_path }}" class="previous">
+            <i class="fas fa-2x fa-chevron-circle-left"></i>
+        </a>
+        {% else %}
+        <span class="previous">
+            <i class="fas fa-2x fa-chevron-circle-left"></i>
+        </span>
+        {% endif %}
+        <span class="page_number">
+            Страница: {{ paginator.page }} из {{ paginator.total_pages }}
+        </span>
+        {% if paginator.next_page %}
+        <a href="{{ site.baseurl }}{{ paginator.next_page_path }}" class="next">
+            <i class="fas fa-2x fa-chevron-circle-right"></i>
+        </a>
+        {% else %}
+        <i class="fas fa-2x fa-chevron-circle-right"></i>
+        {% endif %}
+    </div>
+</div>

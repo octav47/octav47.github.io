@@ -1,7 +1,9 @@
 # Jekyll config for octav47.github.io (GitHub Pages builds this from master)
 
 name: Кир Трибунский
-description: Team Lead
+name_en: Kir Tribunsky
+description: Тимлид. Пишу про разработку и команды
+description_en: Team lead. Writing about software and teams
 avatar: /assets/avatar.jpg
 
 url: https://octav47.github.io
@@ -39,7 +41,7 @@ plugins:
   - jekyll-paginate
 
 paginate: 10
-paginate_path: '/page/:num/'
+paginate_path: '/blog/page/:num/'
 
 exclude:
   - Gemfile

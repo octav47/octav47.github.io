@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
     <title>{% if page.title %}{{ page.title }} – {% endif %}{{ site.name }} – {{ site.description }}</title>
 
     {% include meta.html %}
+    {% include theme-script.html %}
 
     <!--[if lt IE 9]>
     <script src="http://html5shiv.googlecode.com/svn/trunk/html5.js"></script>
@@ -13,8 +14,6 @@
     <link rel="alternate" type="application/rss+xml" title="{{ site.name }} - {{ site.description }}"
           href="{{ site.baseurl }}/feed.xml"/>
     {% include core.html %}
-
-    {% include critical-css.html %}
 
     <script src="https://kit.fontawesome.com/79280b496b.js" crossorigin="anonymous"></script>
 </head>
@@ -31,9 +30,11 @@
             </div>
 
             <nav>
+                <a href="{{ site.baseurl }}/blog/">Блог</a>
                 {% if site.telegram_channel %}
                 <a href="{{ site.telegram_channel }}" target="_blank" rel="noopener">Telegram</a>
                 {% endif %}
+                {% include theme-toggle.html %}
             </nav>
         </header>
     </div>
@@ -51,6 +52,7 @@
     </div>
 </div>
 
+{% include theme-toggle-script.html %}
 {% include analytics.html %}
 </body>
 </html>

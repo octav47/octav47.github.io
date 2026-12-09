@@ -1,0 +1,21 @@
+<script>
+    (function () {
+        var root = document.documentElement;
+        var media = window.matchMedia('(prefers-color-scheme: dark)');
+
+        function current() {
+            var forced = root.getAttribute('data-theme');
+            if (forced) return forced;
+            return media.matches ? 'dark' : 'light';
+        }
+
+        var buttons = document.querySelectorAll('.theme-toggle');
+        for (var i = 0; i < buttons.length; i++) {
+            buttons[i].addEventListener('click', function () {
+                var next = current() === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('theme', next); } catch (e) {}
+            });
+        }
+    })();
+</script>

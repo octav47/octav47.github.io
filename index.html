@@ -1,54 +1,50 @@
 ---
-layout: default
+layout: landing
 ---
 
-<div class="posts">
-    {% for post in paginator.posts %}
-    <article class="post{% if post.telegram_id %} post--telegram{% endif %}" data-url="{{ site.baseurl }}{{ post.url }}">
-
-        {% if post.telegram_id %}
-        <h2 class="post-date"><a href="{{ site.baseurl }}{{ post.url }}">{{ post.date | date: "%d.%m.%Y" }}</a></h2>
-        {% else %}
-        <h1><a href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a></h1>
-        {% endif %}
-
-        <div class="entry">
-            {% if post.telegram_id %}{{ post.content }}{% else %}{{ post.excerpt }}{% endif %}
-        </div>
-
-        <div class="post-meta">
-            {% if post.telegram_id %}
-            <a href="{{ site.baseurl }}{{ post.url }}" class="permalink">Ссылка на пост</a>
-            {% if post.telegram %}<a href="{{ post.telegram }}" target="_blank" rel="noopener" class="telegram-link">Открыть в Telegram</a>{% endif %}
-            {% else %}
-            <span class="date">{{ post.date | date: "%d.%m.%Y" }}</span>
-            <a href="{{ site.baseurl }}{{ post.url }}" class="read-more">Далее...</a>
-            {% endif %}
-        </div>
-    </article>
-    {% endfor %}
-</div>
-
-<div class="pagination">
-    <div>
-        {% if paginator.previous_page %}
-        <a href="{{ site.baseurl }}{{ paginator.previous_page_path }}" class="previous">
-            <i class="fas fa-2x fa-chevron-circle-left"></i>
-        </a>
-        {% else %}
-        <span class="previous">
-            <i class="fas fa-2x fa-chevron-circle-left"></i>
-        </span>
-        {% endif %}
-        <span class="page_number">
-            Страница: {{ paginator.page }} из {{ paginator.total_pages }}
-        </span>
-        {% if paginator.next_page %}
-        <a href="{{ site.baseurl }}{{ paginator.next_page_path }}" class="next">
-            <i class="fas fa-2x fa-chevron-circle-right"></i>
-        </a>
-        {% else %}
-        <i class="fas fa-2x fa-chevron-circle-right"></i>
-        {% endif %}
+<main class="landing">
+    <div class="landing__top">
+        {% include theme-toggle.html %}
     </div>
-</div>
+
+    <header class="landing__hero">
+        <img class="landing__avatar" src="{{ site.baseurl }}{{ site.avatar }}" alt="" width="96" height="96">
+        <h1 class="landing__name">{{ site.name }}</h1>
+        <p class="landing__tagline">{{ site.description }}</p>
+        <p class="landing__tagline-en" lang="en">{{ site.name_en }}. {{ site.description_en }}</p>
+
+        <nav class="landing__links" aria-label="Ссылки">
+            {% if site.telegram_channel %}
+            <a href="{{ site.telegram_channel }}" target="_blank" rel="noopener">Telegram</a>
+            {% endif %}
+            {% if site.footer-links.github %}
+            <a href="https://github.com/{{ site.footer-links.github }}" target="_blank" rel="noopener">GitHub</a>
+            {% endif %}
+            {% if site.footer-links.linkedin %}
+            <a href="https://www.linkedin.com/in/{{ site.footer-links.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
+            {% endif %}
+            <a href="{{ site.baseurl }}/blog/">Блог</a>
+        </nav>
+    </header>
+
+    <section class="landing__posts">
+        <h2 class="landing__posts-title">Последние посты</h2>
+
+        {% for post in site.posts limit:3 %}
+        {%- assign text = post.content | strip_html | normalize_whitespace | strip -%}
+        {%- assign head = post.title | remove: "…" -%}
+        {%- if text contains head -%}
+        {%- assign text = text | remove_first: head | strip -%}
+        {%- endif -%}
+        <a class="post-card" href="{{ site.baseurl }}{{ post.url }}">
+            <span class="post-card__title">{{ post.title }}</span>
+            {% if text != "" %}
+            <span class="post-card__excerpt">{{ text | truncate: 180 }}</span>
+            {% endif %}
+            <time class="post-card__date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d.%m.%Y" }}</time>
+        </a>
+        {% endfor %}
+
+        <a class="landing__all" href="{{ site.baseurl }}/blog/">Все посты →</a>
+    </section>
+</main>
