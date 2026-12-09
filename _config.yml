@@ -6,7 +6,7 @@ description: Тимлид. Пишу про разработку и команд�
 description_en: Team lead. Writing about software and teams
 avatar: /assets/avatar.jpg
 
-url: https://octav47.github.io
+url: https://tribunsky.com
 baseurl: ""
 
 # Link to the Telegram channel the posts come from (shown in the header)
@@ -48,7 +48,6 @@ exclude:
   - Gemfile.lock
   - LICENSE
   - README.md
-  - CNAME
   - package.json
   - package-lock.json
   - gulpfile.js

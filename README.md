@@ -5,6 +5,9 @@
 `/blog/page/N/`). Jekyll собирает сайт на GitHub Pages из ветки `master`, посты лежат в `_posts/`,
 картинки из канала в `assets/tg/`. Старый React-лендинг остался по адресу `/landing/`.
 
+Сайт открывается на домене `tribunsky.com` (файл `CNAME`, DNS у reg.ru: A-записи апекса на IP GitHub Pages,
+`www` CNAME на `octav47.github.io`). HTTPS включается в настройках репозитория, Settings → Pages.
+
 Тема светлая или тёмная: по умолчанию берётся из системы, кнопка в шапке переключает и запоминает
 выбор в `localStorage` (`_includes/theme-*.html`, переменные в `_sass/_variables.scss`).
 
