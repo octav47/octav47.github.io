@@ -66,6 +66,9 @@
   .top input[type=number]:disabled{opacity:.4}
   .pill{display:inline-block;border-radius:0;padding:1px 8px;font-size:11px;font-weight:700;background:var(--gold);color:#fff}
 
+  .credits{text-align:right;font-size:11px;color:var(--muted);margin:-6px 0 6px}
+  .credits a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
+  .credits a:hover{color:var(--accent);border-color:var(--accent)}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
   .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .card h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:3px;background:var(--accent);color:#fff;font-size:12px}
@@ -188,6 +191,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="credits no-print">автор Кир Трибунский, <a href="https://radiohustle.online/" target="_blank" rel="noopener">radiohustle.online</a></div>
 
   <!-- Top bar: settings + JSON -->
   <div class="top no-print">
@@ -346,7 +350,7 @@
   function judgeName(j){ return (S.judgeNames[j]||'').trim() || ('Судья '+(j+1)); }
   function word(n,a,b,c){ var m10=n%10,m100=n%100; if(m10===1&&m100!==11) return a; if(m10>=2&&m10<=4&&(m100<10||m100>=20)) return b; return c; }
   function parseNums(text){ return text.split(/[\s,;]+/).map(function(s){return s.trim();}).filter(Boolean); }
-  function showMsg(id,text,kind){ var m=$(id); m.className='msg show '+(kind||'info'); m.textContent=text; clearTimeout(m._t); if(kind!=='err') m._t=setTimeout(function(){m.className='msg';},7000); }
+  function showMsg(id,text,kind,html){ var m=$(id); m.className='msg show '+(kind||'info'); if(html) m.innerHTML=text; else m.textContent=text; clearTimeout(m._t); if(kind!=='err') m._t=setTimeout(function(){m.className='msg';},7000); }
   function hideMsg(id){ $(id).className='msg'; }
   function rowById(id){ id=+id; for(var i=0;i<S.rows.length;i++) if(S.rows[i].id===id) return S.rows[i]; return null; }
   function rowByNum(n){ n=String(n).trim(); for(var i=0;i<S.rows.length;i++) if(S.rows[i].num.trim()===n) return S.rows[i]; return null; }
@@ -452,18 +456,30 @@
   }
   $('jName').addEventListener('input',function(e){ S.judgeNames[S.curJudge]=e.target.value; save(); var b=$('judgeList').children[S.curJudge]; if(b) b.firstChild.textContent=judgeName(S.curJudge); });
   function applyJudge(){
-    var j=S.curJudge, nums=parseNums($('jNums').value), unknown=[], seen={}, dupsIn=[];
+    var j=S.curJudge, typed=$('jNums').value, nums=parseNums(typed), unknown=[], seen={}, dupsIn=[];
     nums.forEach(function(n){ if(seen[n]) dupsIn.push(n); seen[n]=true; });
-    var set={}; nums.forEach(function(n){ if(rowByNum(n)) set[n]=true; else unknown.push(n); });
+    var set={}; nums.forEach(function(n){ if(rowByNum(n)) set[n]=true; else if(unknown.indexOf(n)<0) unknown.push(n); });
     S.rows.forEach(function(r){ r.marks[j]=!!set[r.num.trim()]; });
     markDirty(); save(); renderJudge(); renderTable(); renderResult();
     var c=judgeCount(j), T=target(), t=judgeName(j)+': записано '+c+' '+word(c,'крест','креста','крестов')+'.';
     var kind='info';
-    if(T&&c!==T){ t+='\nПо правилам судья ставит '+T+' '+word(T,'крест','креста','крестов')+'. Проверьте листок.'; kind='warn'; }
-    if(unknown.length){ t+='\nНет в таблице участников, не записаны: '+unknown.join(', ')+'. Добавьте их в блоке 1 и повторите.'; kind='err'; }
+    if(T&&c!==T&&!unknown.length){ t+='\nПо правилам судья ставит '+T+' '+word(T,'крест','креста','крестов')+'. Проверьте листок.'; kind='warn'; }
     if(dupsIn.length){ t+='\nНомер повторяется в списке: '+dupsIn.join(', ')+' (учтён один раз).'; if(kind!=='err') kind='warn'; }
+    if(unknown.length){
+      var pending=parseNums($('bulk').value).length;
+      var h=esc(t)+'<br>Нет среди участников: <b>'+esc(unknown.join(', '))+'</b>.'+(pending?' В поле участников есть неотправленные номера — они не добавлены.':'')+
+        '<br><button type="button" class="btn small" id="addUnknown" style="margin-top:6px">Добавить '+(unknown.length===1?'этот номер':'эти номера')+' в участники и записать кресты</button>';
+      $('jNums').value=typed; /* не терять введённое */
+      showMsg('jMsg',h,'err',true);
+      $('addUnknown').addEventListener('click',function(){
+        var heats=distribute(unknown,S.heats); unknown.forEach(function(n,i){ S.rows.push(newRow(n,heats[i])); });
+        if(pending){ var have={}; S.rows.forEach(function(r){have[r.num.trim()]=true;}); var rest=parseNums($('bulk').value).filter(function(n){ if(have[n]) return false; have[n]=true; return true; }); var h2=distribute(rest,S.heats); rest.forEach(function(n,i){ S.rows.push(newRow(n,h2[i])); }); $('bulk').value=''; }
+        syncLabels(); applyJudge();
+      });
+      return false;
+    }
     showMsg('jMsg',t,kind);
-    return !unknown.length;
+    return true;
   }
   $('jApply').addEventListener('click',applyJudge);
   $('jNext').addEventListener('click',function(){ if(applyJudge()&&S.curJudge<S.judges-1){ S.curJudge++; save(); renderJudge(); $('jNums').focus(); } });
