@@ -52,12 +52,38 @@ article.post[data-url="/Hello-World/"] {
 
 .pagination {
   display: flex;
-  justify-content: space-around;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 32px 0 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
 
-  > div {
-    display: flex;
+  &__link {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-around;
-    width: 500px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text-strong);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      border-color: var(--link);
+      color: var(--link);
+    }
+
+    &--disabled {
+      color: var(--muted);
+      opacity: 0.5;
+    }
+  }
+
+  &__page {
+    color: var(--muted);
+    text-align: center;
   }
 }
