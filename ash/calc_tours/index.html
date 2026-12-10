@@ -4,115 +4,151 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Счётная — подсчёт крестов</title>
+<meta name="theme-color" content="#22262e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root{
-    --bg:#f4f2ee; --panel:#fff; --ink:#1c1a17; --muted:#6e685f; --line:#e3ddd4; --line2:#cfc7bb;
-    --accent:#e2601a; --accent-weak:#fde8da;
-    --ok:#1d7f47; --ok-weak:#e1f3e8; --warn:#a2650f; --warn-weak:#fcf0d6; --err:#b3261e; --err-weak:#fbe4e2;
-    --info:#2a4a6b; --info-weak:#eef2f7; --r:10px;
+    /* палитра radiohustle.online */
+    --bg:#f3f5f7; --panel:#fff; --ink:#333; --muted:#8b91a0; --line:#e8e8e8; --line2:#cfd4db;
+    --dark:#22262e; --dark2:#1b1e24; --dark-ink:#f6f1ea;
+    --accent:#3276b1; --accent-dark:#2c699d; --accent-weak:#e1eaf1;
+    --ok:#3eaa6d; --ok-weak:#e6f5ec; --warn:#8b6914; --warn-weak:#f8f4ea; --warn-line:#e4d7a8; --gold:#c79121;
+    --err:#e4544f; --err-weak:#fbe6e5; --info:#305d8c; --info-weak:#e1eaf1; --r:4px;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif}
   button,input,select,textarea{font:inherit;color:inherit}
   .wrap{max-width:1200px;margin:0 auto;padding:14px 14px 70px}
 
   /* top bar */
-  .top{position:sticky;top:0;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
-    padding:10px 14px;margin-bottom:12px;display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-  .top .f{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .top{position:static;background:var(--dark);color:var(--dark-ink);border:0;border-radius:var(--r);
+    padding:10px 14px;margin-bottom:12px;display:grid;gap:8px 14px;align-items:start;box-shadow:0 2px 10px rgba(0,0,0,.25);
+    grid-template-columns:minmax(160px,1fr) 84px 124px 118px 190px 150px 72px;grid-template-areas:"nom round judges thr target limit heats" "io io io io io io io"}
+  .top .f{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.02em;min-width:0;white-space:nowrap}
+  .top .f.grow{grid-area:nom}
+  .top .f.a-round{grid-area:round} .top .f.a-judges{grid-area:judges} .top .f.a-thr{grid-area:thr}
+  .top .f.a-target{grid-area:target} .top .f.a-limit{grid-area:limit} .top .f.a-heats{grid-area:heats}
+  .top .f .sub{display:block;height:15px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .thr input[type=number]{width:60px;flex:0 0 60px}
+  .top .thr .btn.small{width:44px;padding:5px 0;flex:0 0 44px;text-align:center}
+  .top .chk{flex:0 0 auto}
+  .top .io{grid-area:io;display:flex;gap:6px;justify-content:flex-end;margin-top:-4px}
+  .top .io .btn{padding:7px 14px;min-height:34px}
+  @media (max-width:1100px){
+    .top{grid-template-columns:1fr 84px 124px 118px 190px;grid-template-areas:"nom round judges thr target" "limit heats . . ." "io io io io io"}
+  }
+  @media (max-width:760px){
+    .top{grid-template-columns:1fr 1fr;grid-template-areas:"nom nom" "round judges" "thr target" "limit heats" "io io"}
+    .top .io{flex-wrap:wrap}
+  }
+  .top input,.top select{color:var(--ink)}
+  .top .btn{background:#2f343d;border-color:#3a4049;color:#fff}
+  .top .btn:hover{background:#3a4049}
+  .top .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .top .btn.ghost:hover{background:#2f343d;color:#fff}
+  .top .btn.primary{background:var(--accent);border-color:var(--accent-dark);color:#fff}
+  .top .chk{color:#fff!important;background:#2f343d;border:1px solid #3a4049;border-radius:3px;padding:0 10px}
+  .top .chk input[type=checkbox]{accent-color:var(--accent)}
   .top .f.grow{flex:1;min-width:180px}
-  .top input,.top select{border:1px solid var(--line2);border-radius:8px;padding:7px 9px;background:#fff;min-height:38px}
+  .top input,.top select{border:1px solid var(--line2);border-radius:3px;padding:7px 9px;background:#fff;min-height:38px}
   .top input[type=number]{width:72px;text-align:center;font-weight:700;font-size:17px}
   .top .stepper{display:flex}
-  .top .stepper button{width:34px;border:1px solid var(--line2);background:#faf8f5;cursor:pointer;font-size:18px}
-  .top .stepper button:first-child{border-radius:8px 0 0 8px;border-right:0}
-  .top .stepper button:last-child{border-radius:0 8px 8px 0;border-left:0}
+  .top .stepper button{width:34px;border:1px solid var(--line2);background:#eef1f4;color:var(--ink);cursor:pointer;font-size:18px}
+  .top .stepper button:first-child{border-radius:3px 0 0 3px;border-right:0}
+  .top .stepper button:last-child{border-radius:0 3px 3px 0;border-left:0}
   .top .stepper input{border-radius:0}
   .top .thr{display:flex;align-items:center;gap:6px}
   .top .sub{font-size:11px;font-weight:400;text-transform:none;letter-spacing:0}
-  .top .io{display:flex;gap:6px;margin-left:auto;align-self:flex-end}
-  .pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;background:var(--accent-weak);color:var(--accent)}
+  .top .chk{display:flex;align-items:center;gap:6px;min-height:38px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--ink)}
+  .top .chk input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--accent)}
+  .top input[type=number]:disabled{opacity:.4}
+  .pill{display:inline-block;border-radius:0;padding:1px 8px;font-size:11px;font-weight:700;background:var(--gold);color:#fff}
 
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
   .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .card h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px}
+  .card h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:3px;background:var(--accent);color:#fff;font-size:12px}
   .card h2 .right{margin-left:auto;font-weight:400;font-size:13px;color:var(--muted)}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .btn{font-weight:600;border-radius:8px;border:1px solid var(--line2);background:#fff;padding:8px 14px;cursor:pointer;white-space:nowrap;min-height:38px}
-  .btn:hover{background:#faf7f3}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;padding:11px 24px;font-size:16px}
+  .btn{font-weight:600;border-radius:3px;border:1px solid var(--line2);background:#fff;padding:8px 14px;cursor:pointer;white-space:nowrap;min-height:38px}
+  .btn:hover{background:#f3f5f7}
+  .btn.primary{background:var(--accent);border-color:var(--accent-dark);color:#fff;padding:11px 24px;font-size:16px}
   .btn.primary:hover{filter:brightness(.95)}
   .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
-  .btn.ghost:hover{background:#f1ede7;color:var(--ink)}
+  .btn.ghost:hover{background:#eef1f4;color:var(--ink)}
   .btn.danger{color:var(--err)}
   .btn.armed{background:var(--err)!important;border-color:var(--err);color:#fff!important}
   .btn.small{padding:5px 10px;min-height:30px;font-size:13px}
   .btn:disabled{opacity:.45;cursor:default}
-  textarea{border:1px solid var(--line2);border-radius:8px;padding:9px 11px;width:100%;min-height:58px;resize:vertical;background:#fff;font-size:17px;letter-spacing:.03em}
+  textarea{border:1px solid var(--line2);border-radius:3px;padding:9px 11px;width:100%;min-height:58px;resize:vertical;background:#fff;font-size:17px;letter-spacing:.03em}
   textarea.nums{font-family:ui-monospace,Menlo,Consolas,monospace}
   input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
-  .msg{margin-top:10px;font-size:14px;border-radius:8px;padding:9px 12px;display:none;white-space:pre-line}
+  .msg{margin-top:10px;font-size:14px;border-radius:3px;padding:9px 12px;display:none;white-space:pre-line}
   .msg.show{display:block}
   .msg.err{background:var(--err-weak);color:var(--err)}
-  .msg.warn{background:var(--warn-weak);color:var(--warn)}
+  .msg.warn{background:var(--warn-weak);color:var(--warn);border:1px solid var(--warn-line)}
   .msg.info{background:var(--info-weak);color:var(--info)}
 
   /* tabs */
   .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
   .tab{border:0;background:transparent;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
-  .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+  .tab[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
   .pane[hidden]{display:none}
 
   /* judge mode */
   .judgelist{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-  .jbtn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left;min-width:120px}
-  .jbtn[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+  .jbtn{border:1px solid var(--line2);background:#fff;border-radius:3px;padding:8px 12px;cursor:pointer;text-align:left;min-width:120px}
+  .jbtn[aria-pressed=true]{border-color:var(--dark);background:var(--dark);color:#fff}
   .jbtn .c{display:block;font-size:12px;opacity:.75}
   .jbtn.empty{border-style:dashed}
   .jname{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
-  .jname input{border:1px solid var(--line2);border-radius:8px;padding:6px 10px;width:220px}
+  .jname input{border:1px solid var(--line2);border-radius:3px;padding:6px 10px;width:220px}
   .jentry{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
   @media (max-width:700px){.jentry{grid-template-columns:1fr}}
   .nowlist{font-size:14px;color:var(--muted);margin-top:8px}
   .nowlist b{color:var(--ink);font-size:16px;letter-spacing:.04em}
-  .hintbox{background:#faf8f5;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted);max-width:280px}
+  .hintbox{background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:10px 12px;font-size:13px;color:var(--muted);max-width:280px}
 
   /* grid */
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-  .chip{font-size:13px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
-  .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .chip{font-size:13px;border:1px solid var(--line2);background:#fff;border-radius:3px;padding:5px 12px;cursor:pointer}
+  .chip[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
   .chip small{opacity:.7;margin-left:3px}
-  .tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+  .tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:3px}
   table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
   th,td{border-bottom:1px solid var(--line);padding:0;text-align:center;vertical-align:middle}
-  thead th{background:#faf8f5;font-size:12px;color:var(--muted);font-weight:600;padding:6px 4px;position:sticky;top:0;z-index:1}
-  thead th button.jh{border:0;background:transparent;cursor:pointer;font-weight:600;color:var(--ink);padding:3px 6px;border-radius:6px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  thead th button.jh:hover{background:#efe9e1}
+  thead th{background:#f3f5f7;font-size:12px;color:var(--muted);font-weight:600;padding:6px 4px;position:sticky;top:0;z-index:1}
+  thead th button.jh{border:0;background:transparent;cursor:pointer;font-weight:600;color:var(--ink);padding:3px 6px;border-radius:3px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  thead th button.jh:hover{background:#e1eaf1;color:var(--accent)}
   tbody tr:last-child td{border-bottom:0}
   td.num input{border:0;background:transparent;text-align:center;font-weight:700;font-size:17px;width:76px;padding:9px 4px}
   td.num input.dup{background:var(--err-weak);color:var(--err)}
   td.heat select{border:0;background:transparent;padding:8px 4px;color:var(--muted)}
   td.markc{border-left:1px solid var(--line)}
   button.mark{display:block;width:100%;min-width:56px;height:44px;border:0;background:transparent;cursor:pointer;font-size:21px;font-weight:700;color:transparent;line-height:1}
-  button.mark:hover{background:#faf5ef;color:#e9d6c7}
+  button.mark:hover{background:#eef3f8;color:#b9cde0}
   button.mark[aria-pressed=true]{background:var(--accent-weak);color:var(--accent)}
   button.mark:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   td.tot{border-left:2px solid var(--line2);font-weight:800;font-size:17px;min-width:64px}
   td.tot .of{font-weight:400;color:var(--muted);font-size:12px}
-  td.place{font-weight:700;min-width:56px}
   td.status{min-width:140px;padding:0 6px;text-align:left}
   td.del button{border:0;background:transparent;color:#b9b2a8;cursor:pointer;font-size:18px;padding:6px 10px}
   td.del button:hover{color:var(--err)}
   tr.pass td{background:var(--ok-weak)}
-  tr.tie td{background:var(--warn-weak)}
-  tr.pass button.mark[aria-pressed=true]{background:#cfeedb;color:var(--ok)}
-  tr.tie button.mark[aria-pressed=true]{background:#f7e3b5;color:var(--warn)}
-  tfoot td{background:#faf8f5;font-size:12px;color:var(--muted);padding:5px 4px;border-top:1px solid var(--line2)}
+  tr.pass button.mark[aria-pressed=true]{background:#cdebd9;color:#2c8a55}
+  tfoot td{background:#f3f5f7;font-size:12px;color:var(--muted);padding:5px 4px;border-top:1px solid var(--line2)}
   tfoot td.low{color:var(--warn);font-weight:700}
-  .st{display:inline-block;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700}
+  .st{display:inline-block;border-radius:3px;padding:2px 8px;font-size:13px;font-weight:700}
   .st.pass{background:var(--ok);color:#fff}
-  .st.tie{background:var(--warn);color:#fff}
+  .st.tie{background:var(--gold);color:#fff}
+  tr.tie td{background:var(--warn-weak)}
+  tr.tie button.mark[aria-pressed=true]{background:#efe3c0;color:var(--warn)}
+  .jbtn .c.bad{color:var(--gold);font-weight:700}
+  .jbtn[aria-pressed=true] .c.bad{color:#e3b34c}
+  .reco{background:var(--info-weak);color:var(--info);border-radius:3px;padding:8px 12px;font-size:13px;margin-bottom:10px;display:flex;gap:6px 18px;flex-wrap:wrap}
+  .reco b{font-size:15px}
   .st.fail{color:var(--muted);font-weight:400}
   .empty{padding:26px;text-align:center;color:var(--muted)}
   .keys{color:var(--muted);font-size:12px;margin-top:8px}
@@ -126,16 +162,16 @@
   .summary .k{font-size:30px;font-weight:800;letter-spacing:-.02em}
   .summary .k small{font-size:15px;font-weight:600;color:var(--muted)}
   .summary .meta{color:var(--muted);font-size:13px}
-  .passlist{background:#faf8f5;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .passlist{background:#f3f5f7;border:1px solid var(--line);border-radius:3px;padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .passlist b{font-size:22px;letter-spacing:.04em}
   .res td{padding:8px 6px}
   .res td.l{text-align:left}
   .stale{opacity:.45}
-  .stalebar{display:none;background:var(--warn-weak);color:var(--warn);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:14px;font-weight:600}
+  .stalebar{display:none;background:var(--warn-weak);border:1px solid var(--warn-line);color:var(--warn);border-radius:3px;padding:9px 12px;margin-bottom:12px;font-size:14px;font-weight:600}
   .stalebar.show{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
   /* history */
-  details.hist{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:8px;background:#faf8f5}
+  details.hist{border:1px solid var(--line);border-radius:3px;padding:8px 12px;margin-bottom:8px;background:#f3f5f7}
   details.hist summary{cursor:pointer;font-weight:600}
   details.hist summary span{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
   .histbody{margin-top:10px}
@@ -155,20 +191,30 @@
 
   <!-- Top bar: settings + JSON -->
   <div class="top no-print">
-    <label class="f grow">Номинация<input type="text" id="nomination" placeholder="Beginner · партнёры"></label>
-    <label class="f">Тур<select id="round"></select><span class="sub">далее: <span class="pill" id="nextLabel">1/2</span></span></label>
-    <label class="f">Судей
+    <label class="f grow">Номинация<input type="text" id="nomination" placeholder="Beginner · партнёры"><span class="sub">&nbsp;</span></label>
+    <label class="f a-round">Тур<select id="round"></select><span class="sub">далее: <span class="pill" id="nextLabel">1/2</span></span></label>
+    <label class="f a-judges">Судей
       <span class="stepper"><button type="button" id="jMinus" aria-label="Меньше судей">−</button><input type="number" id="judges" min="1" max="15" value="5"><button type="button" id="jPlus" aria-label="Больше судей">+</button></span>
+      <span class="sub">&nbsp;</span>
     </label>
-    <label class="f">Порог, крестов
+    <label class="f a-thr">Порог, крестов
       <span class="thr"><input type="number" id="thr" min="1" max="15"><button type="button" class="btn ghost small" id="thrAuto">авто</button></span>
       <span class="sub" id="thrHint"></span>
     </label>
-    <label class="f">Мест далее<input type="number" id="quota" min="1" placeholder="—"><span class="sub">пусто = без лимита</span></label>
-    <label class="f">Заходов<input type="number" id="heats" min="1" max="20" value="3"></label>
+    <label class="f a-target">Должно пройти
+      <span class="thr"><input type="number" id="target" min="1"><button type="button" class="btn ghost small" id="targetAuto">авто</button></span>
+      <span class="sub" id="targetHint"></span>
+    </label>
+    <label class="f a-limit">Лимит мест
+      <span class="thr"><label class="chk"><input type="checkbox" id="limitOn"> вкл.</label><input type="number" id="limit" min="1" disabled></span>
+      <span class="sub" id="limitHint">выкл. — без лимита</span>
+    </label>
+    <label class="f a-heats">Заходов<input type="number" id="heats" min="1" max="20" value="3"><span class="sub">&nbsp;</span></label>
     <div class="io">
+      <button type="button" class="btn primary" id="calcTop" style="padding:7px 22px;font-size:15px">Рассчитать</button>
       <button type="button" class="btn" id="exportJson" title="Сохранить всё в файл">💾 Сохранить JSON</button>
       <button type="button" class="btn" id="importBtn" title="Загрузить из файла">📂 Загрузить</button>
+      <button type="button" class="btn" id="installBtn" title="Установить как приложение: иконка на рабочем столе, работает без интернета" hidden>⬇ Установить</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
   </div>
@@ -190,6 +236,7 @@
   <!-- Marks -->
   <section class="card no-print">
     <h2><span class="n">2</span>Кресты — <span id="tableTitle">тур</span></h2>
+    <div class="reco" id="reco"></div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabJudge" aria-selected="true">По судье</button>
       <button class="tab" role="tab" id="tabGrid" aria-selected="false">Сетка</button>
@@ -223,7 +270,7 @@
     </div>
 
     <div class="actions">
-      <button type="button" class="btn primary" id="calc">Рассчитать места</button>
+      <button type="button" class="btn primary" id="calc">Рассчитать</button>
       <span class="spacer"></span>
       <button type="button" class="btn danger" id="clearMarks">Сбросить кресты</button>
       <button type="button" class="btn danger" id="clearAll">Новый тур (очистить всё)</button>
@@ -263,7 +310,7 @@
   var KEY = 'schetnaya-kresty-v2', FORMAT = 'schetnaya-kresty', VERSION = 2;
 
   function defaults(){
-    return {nomination:'', round:'1/4', judges:5, judgeNames:[], thr:null, quota:'', heats:3,
+    return {nomination:'', round:'1/4', judges:5, judgeNames:[], thr:null, target:null, limitOn:false, limit:'', heats:3,
             rows:[], result:null, dirty:false, filter:0, seq:1, bulkHeat:'auto', mode:'judge', curJudge:0, history:[]};
   }
   function normMarks(m, n){ m = Array.isArray(m) ? m.slice(0,n) : []; while(m.length<n) m.push(false); return m.map(Boolean); }
@@ -285,10 +332,14 @@
 
   var S = load() || defaults();
   var $ = function(id){ return document.getElementById(id); };
-  function thr(){ return S.thr != null ? S.thr : Math.ceil(S.judges/2); }
+  function autoThr(){ return Math.floor(S.judges/2)+1; }
+  function thr(){ return S.thr != null ? S.thr : autoThr(); }
+  function countValid(){ return S.rows.filter(function(r){return r.num.trim()!=='';}).length; }
+  function autoTarget(){ var n=countValid(); if(!n) return 0; var t=Math.ceil(n/2); if(S.round==='1/2') t=Math.min(t,8); return t; }
+  function limit(){ if(!S.limitOn) return 0; var q=parseInt(S.limit,10); return q>0?q:0; }
+  function target(){ return S.target!=null ? S.target : autoTarget(); }
   function total(r){ var t=0; for(var i=0;i<r.marks.length;i++) if(r.marks[i]) t++; return t; }
   function nextRound(){ return NEXT[S.round] || 'следующий тур'; }
-  function quota(){ var q=parseInt(S.quota,10); return q>0?q:0; }
   function numCmp(a,b){ var x=parseFloat(a),y=parseFloat(b); if(!isNaN(x)&&!isNaN(y)&&x!==y) return x-y; return String(a).localeCompare(String(b),'ru',{numeric:true}); }
   function markDirty(){ if(S.result) S.dirty = true; }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
@@ -308,15 +359,23 @@
   function renderSettings(){
     var rs=$('round'); rs.innerHTML='';
     ROUNDS.forEach(function(r){ var o=document.createElement('option'); o.value=r; o.textContent=r; rs.appendChild(o); });
-    rs.value=S.round; $('nomination').value=S.nomination; $('judges').value=S.judges; $('quota').value=S.quota; $('heats').value=S.heats;
+    rs.value=S.round; $('nomination').value=S.nomination; $('judges').value=S.judges; $('heats').value=S.heats;
     syncLabels(); renderBulkHeat();
   }
   function syncLabels(){
     $('nextLabel').textContent=nextRound();
     $('thr').value=thr(); $('thrAuto').style.visibility = S.thr!=null?'visible':'hidden';
-    $('thrHint').textContent = S.thr!=null ? 'вручную (авто = '+Math.ceil(S.judges/2)+')' : 'авто: ≥ половины ('+Math.ceil(S.judges/2)+' из '+S.judges+')';
+    $('thrHint').textContent = S.thr!=null ? 'вручную, по правилам '+autoThr() : 'по правилам: '+autoThr()+' из '+S.judges;
     $('tableTitle').textContent=(S.nomination?S.nomination+', ':'')+'тур '+S.round;
     $('transfer').hidden = !(NEXT[S.round] && ROUNDS.indexOf(NEXT[S.round])>=0);
+    var n=countValid(), T=target();
+    $('target').value=T||''; $('targetAuto').style.visibility=S.target!=null?'visible':'hidden';
+    $('targetHint').textContent = !n ? 'нет участников' : S.target!=null ? 'вручную, по правилам '+autoTarget() : (S.round==='1/2'&&Math.ceil(n/2)>8 ? 'в финал ≤ 8 — п. 3.4.8 правил АСХ' : n+' → '+T+' — п. 3.4.3.4 правил АСХ');
+    $('limitOn').checked=!!S.limitOn; $('limit').disabled=!S.limitOn; $('limit').value=S.limit;
+    $('limitHint').textContent = S.limitOn ? (limit() ? 'не больше '+limit() : 'введите число') : 'выкл. — без лимита';
+    var reco=$('reco');
+    if(!n){ reco.innerHTML='Добавьте участников — подскажу, сколько крестов давать судьям.'; }
+    else reco.innerHTML='<span>Участников: <b>'+n+'</b></span><span>Должно пройти в '+esc(nextRound())+': <b>'+T+'</b></span><span>Каждый судья ставит: <b>'+T+' '+word(T,'крест','креста','крестов')+'</b></span><span>Проходной порог: <b>'+thr()+'</b> из '+S.judges+'</span>'+(limit()?'<span>Лимит: <b>не больше '+limit()+'</b></span>':'');
     $('partCount').textContent = S.rows.length ? S.rows.length+' '+word(S.rows.length,'участник','участника','участников') : '';
   }
   function renderBulkHeat(){
@@ -333,13 +392,16 @@
     markDirty(); $('judges').value=n; syncLabels(); renderJudge(); renderTable(); renderResult(); save();
   }
   $('nomination').addEventListener('input',function(e){ S.nomination=e.target.value; syncLabels(); renderResult(); save(); });
-  $('round').addEventListener('change',function(e){ S.round=e.target.value; markDirty(); syncLabels(); renderResult(); save(); });
+  $('round').addEventListener('change',function(e){ S.round=e.target.value; markDirty(); syncLabels(); renderJudge(); renderResult(); save(); });
   $('judges').addEventListener('change',function(e){ setJudges(e.target.value); });
   $('jMinus').addEventListener('click',function(){ setJudges(S.judges-1); });
   $('jPlus').addEventListener('click',function(){ setJudges(S.judges+1); });
-  $('thr').addEventListener('change',function(e){ var v=parseInt(e.target.value,10); if(!(v>=1)) S.thr=null; else { v=Math.min(v,S.judges); S.thr=(v===Math.ceil(S.judges/2))?null:v; } markDirty(); syncLabels(); renderTable(); renderResult(); save(); });
+  $('thr').addEventListener('change',function(e){ var v=parseInt(e.target.value,10); if(!(v>=1)) S.thr=null; else { v=Math.min(v,S.judges); S.thr=(v===autoThr())?null:v; } markDirty(); syncLabels(); renderTable(); renderResult(); save(); });
+  $('target').addEventListener('change',function(e){ var v=parseInt(e.target.value,10); S.target=(v>=1&&v!==autoTarget())?v:null; markDirty(); syncLabels(); renderJudge(); renderResult(); save(); });
+  $('limitOn').addEventListener('change',function(e){ S.limitOn=e.target.checked; markDirty(); syncLabels(); renderResult(); save(); if(S.limitOn) $('limit').focus(); });
+  $('limit').addEventListener('change',function(e){ var v=parseInt(e.target.value,10); S.limit=v>0?String(v):''; markDirty(); syncLabels(); renderResult(); save(); });
+  $('targetAuto').addEventListener('click',function(){ S.target=null; markDirty(); syncLabels(); renderJudge(); renderResult(); save(); });
   $('thrAuto').addEventListener('click',function(){ S.thr=null; markDirty(); syncLabels(); renderTable(); renderResult(); save(); });
-  $('quota').addEventListener('change',function(e){ var v=parseInt(e.target.value,10); S.quota=v>0?String(v):''; e.target.value=S.quota; markDirty(); renderResult(); save(); });
   $('heats').addEventListener('change',function(e){ var v=Math.max(1,Math.min(20,parseInt(e.target.value,10)||1)); S.heats=v; e.target.value=v; S.rows.forEach(function(r){ if(r.heat>v) r.heat=v; }); if(S.filter>v) S.filter=0; renderBulkHeat(); renderTable(); renderResult(); save(); });
   $('bulkHeat').addEventListener('change',function(e){ S.bulkHeat=e.target.value; save(); });
 
@@ -377,7 +439,7 @@
       var b=document.createElement('button'); b.type='button'; b.className='jbtn'; var c=judgeCount(j);
       if(!c) b.classList.add('empty');
       b.setAttribute('aria-pressed',String(j===S.curJudge));
-      b.innerHTML='<span>'+esc(judgeName(j))+'</span><span class="c">'+(c?c+' '+word(c,'крест','креста','крестов'):'не введено')+'</span>';
+      var T=target(), bad=c&&T&&c!==T; b.innerHTML='<span>'+esc(judgeName(j))+'</span><span class="c'+(bad?' bad':'')+'">'+(c?c+' '+word(c,'крест','креста','крестов')+(bad?' (нужно '+T+')':''):'не введено')+'</span>';
       (function(j){ b.addEventListener('click',function(){ S.curJudge=j; save(); renderJudge(); $('jNums').focus(); }); })(j);
       box.appendChild(b);
     }
@@ -395,8 +457,9 @@
     var set={}; nums.forEach(function(n){ if(rowByNum(n)) set[n]=true; else unknown.push(n); });
     S.rows.forEach(function(r){ r.marks[j]=!!set[r.num.trim()]; });
     markDirty(); save(); renderJudge(); renderTable(); renderResult();
-    var c=judgeCount(j), t=judgeName(j)+': записано '+c+' '+word(c,'крест','креста','крестов')+'.';
+    var c=judgeCount(j), T=target(), t=judgeName(j)+': записано '+c+' '+word(c,'крест','креста','крестов')+'.';
     var kind='info';
+    if(T&&c!==T){ t+='\nПо правилам судья ставит '+T+' '+word(T,'крест','креста','крестов')+'. Проверьте листок.'; kind='warn'; }
     if(unknown.length){ t+='\nНет в таблице участников, не записаны: '+unknown.join(', ')+'. Добавьте их в блоке 1 и повторите.'; kind='err'; }
     if(dupsIn.length){ t+='\nНомер повторяется в списке: '+dupsIn.join(', ')+' (учтён один раз).'; if(kind!=='err') kind='warn'; }
     showMsg('jMsg',t,kind);
@@ -419,9 +482,9 @@
     var g=$('grid'), thead=g.tHead, tbody=g.tBodies[0], tfoot=g.tFoot, showRes=S.result&&!S.dirty;
     var h='<tr><th>№</th><th>Заход</th>';
     for(var j=0;j<S.judges;j++) h+='<th><button type="button" class="jh" data-j="'+j+'" title="Ввести кресты этого судьи списком">'+esc(judgeName(j))+'</button></th>';
-    h+='<th>Итого</th><th>Место</th><th>Статус</th><th></th></tr>'; thead.innerHTML=h;
+    h+='<th>Итого</th><th>Статус</th><th></th></tr>'; thead.innerHTML=h;
     var rows=visibleRows();
-    if(!rows.length){ tbody.innerHTML='<tr><td class="empty" colspan="'+(S.judges+6)+'">'+(S.rows.length?'В этом заходе пока нет участников.':'Добавьте номера участников в блоке 1.')+'</td></tr>'; tfoot.innerHTML=''; return; }
+    if(!rows.length){ tbody.innerHTML='<tr><td class="empty" colspan="'+(S.judges+5)+'">'+(S.rows.length?'В этом заходе пока нет участников.':'Добавьте номера участников в блоке 1.')+'</td></tr>'; tfoot.innerHTML=''; return; }
     var dups=dupSet(), html='';
     rows.forEach(function(r,ri){
       var res=showRes?S.result.byId[r.id]:null;
@@ -429,13 +492,13 @@
       html+='<td class="num"><input type="text" inputmode="numeric" value="'+esc(r.num)+'" class="'+(dups[r.num.trim()]?'dup':'')+'" aria-label="Номер" placeholder="№"></td>';
       html+='<td class="heat"><select aria-label="Заход">'; for(var hh=1;hh<=S.heats;hh++) html+='<option value="'+hh+'"'+(r.heat===hh?' selected':'')+'>'+hh+'</option>'; html+='</select></td>';
       for(var j=0;j<S.judges;j++) html+='<td class="markc"><button type="button" class="mark" data-r="'+ri+'" data-c="'+j+'" aria-pressed="'+(r.marks[j]?'true':'false')+'" aria-label="'+esc(judgeName(j))+', № '+esc(r.num||'—')+'">✕</button></td>';
-      html+='<td class="tot">'+total(r)+'<span class="of">/'+S.judges+'</span></td><td class="place">'+(res?esc(res.place):'')+'</td><td class="status">'+(res?statusHtml(res.status):'')+'</td>';
+      html+='<td class="tot">'+total(r)+'<span class="of">/'+S.judges+'</span></td><td class="status">'+(res?statusHtml(res.status):'')+'</td>';
       html+='<td class="del"><button type="button" title="Удалить строку" aria-label="Удалить">×</button></td></tr>';
     });
     tbody.innerHTML=html;
     var f='<tr><td colspan="2">крестов у судьи</td>';
     for(var j=0;j<S.judges;j++){ var c=judgeCount(j); f+='<td class="'+(c?'':'low')+'">'+c+'</td>'; }
-    f+='<td colspan="4"></td></tr>'; tfoot.innerHTML=f;
+    f+='<td colspan="3"></td></tr>'; tfoot.innerHTML=f;
   }
   function statusHtml(st){ if(st==='pass') return '<span class="st pass">Прошёл в '+esc(S.result.next)+'</span>'; if(st==='tie') return '<span class="st tie">Перетанцовка</span>'; return '<span class="st fail">—</span>'; }
   function setMark(btn,val){
@@ -464,7 +527,7 @@
     if(e.target.matches('td.num input')&&e.key==='Enter'){ e.preventDefault(); var inputs=Array.prototype.slice.call(tb.querySelectorAll('td.num input')); var i=inputs.indexOf(e.target); if(i>=0&&i<inputs.length-1) inputs[i+1].focus(); else $('addEmpty').click(); }
   });
   tb.addEventListener('input',function(e){ if(e.target.matches('td.num input')){ var r=rowById(e.target.closest('tr').dataset.id); if(!r)return; r.num=e.target.value; markDirty(); save(); var d=dupSet(); tb.querySelectorAll('td.num input').forEach(function(inp){ inp.classList.toggle('dup',!!d[inp.value.trim()]); }); } });
-  tb.addEventListener('change',function(e){ if(e.target.matches('td.num input')) renderResult(); if(e.target.matches('td.heat select')){ var r=rowById(e.target.closest('tr').dataset.id); if(!r)return; r.heat=+e.target.value; save(); renderTable(); renderResult(); } });
+  tb.addEventListener('change',function(e){ if(e.target.matches('td.num input')){ syncLabels(); renderResult(); } if(e.target.matches('td.heat select')){ var r=rowById(e.target.closest('tr').dataset.id); if(!r)return; r.heat=+e.target.value; save(); renderTable(); renderResult(); } });
   $('grid').tHead.addEventListener('click',function(e){ var b=e.target.closest('button.jh'); if(b){ S.curJudge=+b.dataset.j; setMode('judge'); $('jNums').focus(); } });
   $('sortRows').addEventListener('click',function(){ S.rows.sort(function(a,b){return a.heat-b.heat||numCmp(a.num,b.num);}); save(); renderTable(); });
 
@@ -475,27 +538,44 @@
     if(!valid.length){ showMsg('calcMsg','В таблице нет ни одного номера.','err'); return; }
     var d=Object.keys(dupSet()); if(d.length){ showMsg('calcMsg','Номер повторяется: '+d.join(', ')+'. Исправьте и нажмите «Рассчитать» ещё раз.','err'); return; }
     var emptyJ=[]; for(var j=0;j<S.judges;j++) if(!judgeCount(j)) emptyJ.push(judgeName(j));
-    var T=thr(), Q=quota();
+    var T=thr(), G=target();
     var sorted=valid.slice().sort(function(a,b){return total(b)-total(a)||numCmp(a.num,b.num);});
-    var byId={}, i=0;
-    while(i<sorted.length){ var t=total(sorted[i]), k=i; while(k+1<sorted.length&&total(sorted[k+1])===t) k++; var place=(i===k)?String(i+1):(i+1)+'–'+(k+1); for(var q=i;q<=k;q++) byId[sorted[q].id]={place:place,total:t,status:t>=T?'pass':'fail'}; i=k+1; }
-    var eligible=sorted.filter(function(r){return total(r)>=T;}), tie=null;
-    if(Q&&eligible.length>Q){
-      var border=total(eligible[Q-1]);
-      var above=eligible.filter(function(r){return total(r)>border;}), same=eligible.filter(function(r){return total(r)===border;}), below=eligible.filter(function(r){return total(r)<border;});
-      below.forEach(function(r){byId[r.id].status='fail';});
-      if(above.length+same.length>Q){ same.forEach(function(r){byId[r.id].status='tie';}); tie={spots:Q-above.length,nums:same.map(function(r){return r.num;}),crosses:border}; }
+    var byId={}; sorted.forEach(function(r){ var t=total(r); byId[r.id]={total:t,status:t>=T?'pass':'fail'}; });
+    var passed=sorted.filter(function(r){return total(r)>=T;}).length, tie=null, filled=[];
+    if(G&&passed<G){
+      // п. 3.4.3.4: не меньше половины пар. Добираем по крестам группами равных; группа, не влезающая целиком — перетанцовка (п. 3.4.6.7)
+      var i=passed;
+      while(i<sorted.length&&passed<G){
+        var t=total(sorted[i]), k=i; while(k+1<sorted.length&&total(sorted[k+1])===t) k++;
+        var grp=sorted.slice(i,k+1);
+        if(passed+grp.length<=G){ grp.forEach(function(r){byId[r.id].status='pass'; filled.push(r.num);}); passed+=grp.length; }
+        else { grp.forEach(function(r){byId[r.id].status='tie';}); tie={spots:G-passed,nums:grp.map(function(r){return r.num;}),crosses:t}; break; }
+        i=k+1;
+      }
+    }
+    var L=limit();
+    if(L&&!tie){
+      var pas=sorted.filter(function(r){return byId[r.id].status==='pass';});
+      if(pas.length>L){
+        var border=total(pas[L-1]);
+        pas.forEach(function(r){ if(total(r)<border) byId[r.id].status='fail'; });
+        var above=pas.filter(function(r){return total(r)>border;}), same=pas.filter(function(r){return total(r)===border;});
+        if(above.length+same.length>L){ same.forEach(function(r){byId[r.id].status='tie';}); tie={spots:L-above.length,nums:same.map(function(r){return r.num;}),crosses:border,byLimit:true}; }
+      }
     }
     var passCount=sorted.filter(function(r){return byId[r.id].status==='pass';}).length;
-    S.result={byId:byId,order:sorted.map(function(r){return r.id;}),passCount:passCount,total:sorted.length,next:nextRound(),round:S.round,thr:T,judges:S.judges,quota:Q,tie:tie,at:Date.now()};
+    S.result={byId:byId,order:sorted.map(function(r){return r.id;}),passCount:passCount,total:sorted.length,next:nextRound(),round:S.round,thr:T,judges:S.judges,target:G,limit:L,tie:tie,filled:filled,at:Date.now()};
     S.dirty=false; save(); renderTable(); renderResult();
     var m=[];
-    if(tie) m.push('Перетанцовка: на '+tie.spots+' '+word(tie.spots,'место','места','мест')+' претендуют № '+tie.nums.join(', ')+' (по '+tie.crosses+' '+word(tie.crosses,'кресту','креста','крестов')+'). Добавьте кресты за перетанцовку и снова нажмите «Рассчитать».');
+    if(filled.length) m.push('Больше половины судей набрали только '+(passCount-filled.length)+', а пройти должно не меньше '+G+' (п. 3.4.3.4 правил АСХ). Добраны по крестам: № '+filled.join(', ')+'.');
+    if(tie&&tie.byLimit) m.push('Лимит '+L+': набравших порог больше, чем мест. На '+tie.spots+' '+word(tie.spots,'место','места','мест')+' претендуют № '+tie.nums.join(', ')+' (по '+tie.crosses+' '+word(tie.crosses,'кресту','креста','крестов')+'). Перетанцовка — допишите кресты и нажмите «Пересчитать», либо поднимите лимит.');
+    else if(tie) m.push('Перетанцовка (п. 3.4.6.7 правил АСХ): на '+tie.spots+' '+word(tie.spots,'место','места','мест')+' претендуют № '+tie.nums.join(', ')+' (по '+tie.crosses+' '+word(tie.crosses,'кресту','креста','крестов')+'). Главный судья выводит всех, никого или назначает перетанцовку — после неё допишите кресты и нажмите «Пересчитать».');
     if(emptyJ.length) m.push('Внимание: нет ни одного креста у '+emptyJ.join(', ')+'. Проверьте, что листки введены.');
     if(m.length) showMsg('calcMsg',m.join('\n'),'warn');
     $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
   }
   $('calc').addEventListener('click',calculate);
+  $('calcTop').addEventListener('click',calculate);
   $('recalc').addEventListener('click',calculate);
 
   /* ---------- Result ---------- */
@@ -506,7 +586,7 @@
     $('printTitle').textContent=(S.nomination?S.nomination+' — ':'')+'тур '+R.round;
     var rows=resultRows(R), passed=rows.filter(function(r){return R.byId[r.id].status==='pass';}).map(function(r){return r.num;}).sort(numCmp);
     var h='<div class="'+(S.dirty?'stale':'')+'">';
-    h+='<div class="summary"><div class="k">'+R.passCount+' <small>из '+R.total+' прошли в '+esc(R.next)+'</small></div><div class="meta">Тур '+esc(R.round)+' · порог ≥ '+R.thr+' из '+R.judges+(R.quota?' · мест: '+R.quota:'')+'</div></div>';
+    h+='<div class="summary"><div class="k">'+R.passCount+' <small>из '+R.total+' прошли в '+esc(R.next)+'</small></div><div class="meta">Тур '+esc(R.round)+' · порог ≥ '+R.thr+' из '+R.judges+(R.target?' · должно пройти ≥ '+R.target:'')+(R.limit?' · лимит ≤ '+R.limit:'')+'</div></div>';
     if(R.tie) h+='<div class="msg show warn" style="margin:0 0 12px">Перетанцовка за '+R.tie.spots+' '+word(R.tie.spots,'место','места','мест')+': № '+esc(R.tie.nums.join(', '))+'</div>';
     h+='<div class="passlist"><span>Прошли в '+esc(R.next)+':</span> <b>'+(passed.length?esc(passed.join(', ')):'—')+'</b>'+(passed.length?' <button type="button" class="btn ghost small no-print" id="copyNums">Скопировать номера</button>':'')+'</div>';
     h+=resultTable(R,rows)+'</div>';
@@ -515,10 +595,10 @@
   }
   function resultTable(R,rows,names){
     names=names||S.judgeNames;
-    var h='<div class="tablebox"><table class="res"><thead><tr><th>Место</th><th>№</th><th>Заход</th>';
+    var h='<div class="tablebox"><table class="res"><thead><tr><th>№</th><th>Заход</th>';
     for(var j=0;j<R.judges;j++) h+='<th>'+esc((names[j]||'').trim()||('Судья '+(j+1)))+'</th>';
     h+='<th>Крестов</th><th class="l">Статус</th></tr></thead><tbody>';
-    rows.forEach(function(r){ var x=R.byId[r.id]; h+='<tr class="'+x.status+'"><td><b>'+esc(x.place)+'</b></td><td><b>'+esc(r.num)+'</b></td><td>'+r.heat+'</td>'; for(var j=0;j<R.judges;j++) h+='<td>'+(r.marks[j]?'✕':'')+'</td>'; h+='<td><b>'+x.total+'</b></td><td class="l">'+(x.status==='pass'?'<span class="st pass">Прошёл в '+esc(R.next)+'</span>':x.status==='tie'?'<span class="st tie">Перетанцовка</span>':'<span class="st fail">—</span>')+'</td></tr>'; });
+    rows.forEach(function(r){ var x=R.byId[r.id]; h+='<tr class="'+x.status+'"><td><b>'+esc(r.num)+'</b></td><td>'+r.heat+'</td>'; for(var j=0;j<R.judges;j++) h+='<td>'+(r.marks[j]?'✕':'')+'</td>'; h+='<td><b>'+x.total+'</b></td><td class="l">'+(x.status==='pass'?'<span class="st pass">Прошёл в '+esc(R.next)+'</span>':x.status==='tie'?'<span class="st tie">Перетанцовка</span>':'<span class="st fail">—</span>')+'</td></tr>'; });
     return h+'</tbody></table></div>';
   }
   function copyText(text,okMsg){
@@ -528,8 +608,8 @@
   }
   $('copyRes').addEventListener('click',function(){
     var R=S.result; if(!R) return; var lines=[(S.nomination?S.nomination+' — ':'')+'тур '+R.round];
-    var head=['Место','№','Заход']; for(var j=0;j<R.judges;j++) head.push(judgeName(j)); head.push('Крестов','Статус'); lines.push(head.join('\t'));
-    resultRows(R).forEach(function(r){ var x=R.byId[r.id], row=[x.place,r.num,r.heat]; for(var j=0;j<R.judges;j++) row.push(r.marks[j]?1:''); row.push(x.total,x.status==='pass'?'Прошёл в '+R.next:(x.status==='tie'?'Перетанцовка':'')); lines.push(row.join('\t')); });
+    var head=['№','Заход']; for(var j=0;j<R.judges;j++) head.push(judgeName(j)); head.push('Крестов','Статус'); lines.push(head.join('\t'));
+    resultRows(R).forEach(function(r){ var x=R.byId[r.id], row=[r.num,r.heat]; for(var j=0;j<R.judges;j++) row.push(r.marks[j]?1:''); row.push(x.total,x.status==='pass'?'Прошёл в '+R.next:(x.status==='tie'?'Перетанцовка':'')); lines.push(row.join('\t')); });
     copyText(lines.join('\n'),'Таблица скопирована. Вставьте в Google Таблицу через Ctrl+V.');
   });
   $('printRes').addEventListener('click',function(){ window.print(); });
@@ -550,7 +630,7 @@
     if(b.dataset.restore!=null){
       if(!b.dataset.armed){ b.dataset.armed='1'; b.classList.add('armed'); b.textContent='Текущий тур будет заменён. Точно?'; setTimeout(function(){delete b.dataset.armed;b.classList.remove('armed');b.textContent='Вернуться к этому туру';},3500); return; }
       var e2=S.history[+b.dataset.restore]; S.history.splice(+b.dataset.restore,1);
-      Object.assign(S,{nomination:e2.nomination,round:e2.round,judges:e2.judges,judgeNames:e2.judgeNames,thr:e2.thr,quota:e2.quota,heats:e2.heats,rows:e2.rows,result:e2.result,dirty:false,filter:0});
+      Object.assign(S,{nomination:e2.nomination,round:e2.round,judges:e2.judges,judgeNames:e2.judgeNames,thr:e2.thr,heats:e2.heats,rows:e2.rows,result:e2.result,dirty:false,filter:0});
       S=sanitize(S); save(); renderAll(); window.scrollTo({top:0,behavior:'smooth'});
     }
     if(b.dataset.drop!=null){ S.history.splice(+b.dataset.drop,1); save(); renderHistory(); }
@@ -594,7 +674,7 @@
   }
   armed($('clearMarks'),'Точно сбросить все кресты?',function(){ S.rows.forEach(function(r){r.marks=normMarks([],S.judges);}); S.result=null; S.dirty=false; hideMsg('calcMsg'); save(); renderJudge(); renderTable(); renderResult(); });
   armed($('clearAll'),'Точно очистить всё?',function(){
-    var keep={judges:S.judges,judgeNames:S.judgeNames,heats:S.heats,round:S.round,nomination:S.nomination,thr:S.thr,quota:S.quota,seq:S.seq,bulkHeat:S.bulkHeat,mode:S.mode,history:S.history};
+    var keep={judges:S.judges,judgeNames:S.judgeNames,heats:S.heats,round:S.round,nomination:S.nomination,thr:S.thr,seq:S.seq,bulkHeat:S.bulkHeat,mode:S.mode,history:S.history};
     S=Object.assign(defaults(),keep); hideMsg('calcMsg'); save(); renderAll();
   });
   armed($('transfer'),'Перенести? Текущий тур уйдёт в историю',function(){
@@ -602,16 +682,25 @@
     if(S.dirty){ showMsg('resMsg','Сначала нажмите «Пересчитать».','err'); return; }
     var nums=resultRows(R).filter(function(r){return R.byId[r.id].status==='pass';}).map(function(r){return r.num;}).sort(numCmp);
     if(!nums.length){ showMsg('resMsg','Нет прошедших участников.','err'); return; }
-    if(R.tie){ showMsg('resMsg','Сначала проведите перетанцовку: № '+R.tie.nums.join(', ')+'.','err'); return; }
+    if(R.tie){ showMsg('resMsg','Сначала решите перетанцовку: № '+R.tie.nums.join(', ')+'.','err'); return; }
     var nr=NEXT[S.round]; if(ROUNDS.indexOf(nr)<0) return;
-    S.history.push({at:Date.now(),nomination:S.nomination,round:S.round,judges:S.judges,judgeNames:S.judgeNames.slice(),thr:S.thr,quota:S.quota,heats:S.heats,rows:JSON.parse(JSON.stringify(S.rows)),result:R,passed:nums});
-    S.round=nr; S.result=null; S.dirty=false; S.filter=0; S.curJudge=0;
+    S.history.push({at:Date.now(),nomination:S.nomination,round:S.round,judges:S.judges,judgeNames:S.judgeNames.slice(),thr:S.thr,heats:S.heats,rows:JSON.parse(JSON.stringify(S.rows)),result:R,passed:nums});
+    S.round=nr; S.result=null; S.dirty=false; S.filter=0; S.curJudge=0; S.target=null; S.thr=null; S.limitOn=false; S.limit='';
     var heats=distribute(nums,S.heats); S.rows=nums.map(function(n,i){return newRow(n,heats[i]);});
     hideMsg('calcMsg'); save(); renderAll(); window.scrollTo({top:0,behavior:'smooth'});
     showMsg('bulkMsg','Тур '+nr+': перенесено '+nums.length+' '+word(nums.length,'участник','участника','участников')+'. Проверьте заходы и вводите кресты.','info');
   });
 
   renderAll(); setMode(S.mode);
+
+  /* ---------- Офлайн / установка (работает только с https или localhost) ---------- */
+  if(/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
+  var installEvt=null;
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); installEvt=e; $('installBtn').hidden=false; });
+  $('installBtn').addEventListener('click',function(){ if(!installEvt) return; installEvt.prompt(); installEvt.userChoice.then(function(){ installEvt=null; $('installBtn').hidden=true; }); });
+  window.addEventListener('appinstalled',function(){ $('installBtn').hidden=true; showMsg('ioMsg','Установлено. Теперь «Счётную» можно открывать с рабочего стола, интернет не нужен.','info'); });
 })();
 </script>
 </body>
